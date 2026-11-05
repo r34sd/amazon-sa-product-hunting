@@ -6,7 +6,7 @@
 
 ---
 
-## Current status (as of 2026-11-05 23:25)
+## Current status (as of 2026-11-05 23:35)
 
 - **Stage:** The whole v2 interface runs on **fictional demo data**. Pages are server-rendered, with client components only for interaction. There is **no database and no real sign-in yet**.
 - **Working branch:** `feat/idle-sign-out` (contains all work); pushed to GitHub as `main`.
@@ -34,29 +34,40 @@
 - Lamp: one smooth fade-in (no flicker); 1 s pause before it lowers into view.
 - No Claude/AI attribution in commits or pull requests.
 - Update this file after every step (status + history), and push every committed step to GitHub `main` (after a secret scan; never force-push without explicit approval).
+- Phase lifecycle: mark a phase 🔄 In progress when it starts and ✅ Completed when it's finished and verified, each with a dated history entry.
 
 ---
 
 ## Phase checklist
 
-| Phase | Status |
-|---|---|
-| 0. Repository audit | ✅ Done (see History 2026-11-05 19:30) |
-| 1. Design tokens and app shell | ✅ Done (19:42) |
-| 2. Navigation, sign-in and onboarding (demo) | ✅ Done (19:53) |
-| 3. Dashboard on demo data | ✅ Done (20:15) |
-| 4. Authenticated workspaces (Auth.js + Prisma + Neon) | ⏳ Not started; waiting on owner decisions |
-| 5. Research records and collections | 🟡 Screens and server actions done on an in-memory store; no database |
-| 6. Supplier quotes and comparison | 🟡 Same as 5 |
-| 7. Tested profit scenarios | 🟡 Exact, tested calculator; saving scenarios not built |
-| 8. Evidence-grounded AI and CSV export | 🟡 CSV export done on the server; AI not connected |
-| 9. Security review, E2E tests, private deployment | ⏳ Not started (idle sign-out is UI-only; server session expiry comes with Auth.js) |
+**Legend:** ⏳ Not started · 🔄 In progress · 🟡 Partly done (UI on demo data, no backend) · ✅ Completed
+
+**Phase lifecycle:** when a phase starts it is set to **🔄 In progress** with its start date and a "Phase N started" history entry; the status and history are updated as each step of the phase lands; when it is finished and verified it is set to **✅ Completed** with its completion date and a "Phase N completed" history entry. Each change is committed and pushed.
+
+**Current phase:** none in progress. **Next:** Phase 4, blocked on the owner's decisions (see *Waiting on the owner*).
+
+| Phase | Status | Started | Completed | Notes |
+|---|---|---|---|---|
+| 0. Repository audit | ✅ Completed | 2026-11-05 | 2026-11-05 19:30 | Audit in `context/production/phase-0-audit.md` |
+| 1. Design tokens and app shell | ✅ Completed | 2026-11-05 | 2026-11-05 19:42 | Owner sign-off assumed ("proceed") |
+| 2. Navigation, sign-in and onboarding (demo) | ✅ Completed | 2026-11-05 | 2026-11-05 19:53 | Front-end only; owner sign-off assumed |
+| 3. Dashboard on demo data | ✅ Completed | 2026-11-05 | 2026-11-05 20:15 | Owner sign-off assumed |
+| 4. Authenticated workspaces (Auth.js + Prisma + Neon) | ⏳ Not started | — | — | Waiting on owner decisions |
+| 5. Research records and collections | 🟡 Partly done | — | — | Screens + server actions on an in-memory store; no database |
+| 6. Supplier quotes and comparison | 🟡 Partly done | — | — | Same as 5 |
+| 7. Tested profit scenarios | 🟡 Partly done | — | — | Exact, tested calculator; saving scenarios not built |
+| 8. Evidence-grounded AI and CSV export | 🟡 Partly done | — | — | CSV export on the server; AI not connected |
+| 9. Security review, E2E tests, private deployment | ⏳ Not started | — | — | Idle sign-out is UI-only; server session expiry comes with Auth.js |
 
 ---
 
 ## History (newest first)
 
-### 2026-11-05 23:25 · Pushed all local work to GitHub; push-every-step rule
+### 2026-11-05 23:35 · Phase lifecycle tracking added
+- **Why:** owner: "when next phase start … set as in progress and also set as completed once done".
+- **What:** phase checklist now has a legend, *Started* / *Completed* date columns and a "Current phase" line. Rule: a phase is set to 🔄 In progress (with a "Phase N started" entry) when it begins, kept updated step by step, and set to ✅ Completed (with a "Phase N completed" entry) once finished and verified; committed and pushed each time. Phases 0–3 back-filled as ✅ Completed with their dates (sign-off for 1–3 still assumed). The previous push entry's commit is `3f95409`.
+
+### 2026-11-05 23:25 · Pushed all local work to GitHub; push-every-step rule (`3f95409`)
 - **Why:** owner: "push every update into the github for version control as well to stay on track".
 - **What:** fast-forward push of `feat/idle-sign-out` to `main` (no force): server-component refactor (`df5a8af`), automatic sign-out (`39eb109`), tracking restructure (`be17170`), history ID fix (`58db957`) and this entry. New standing rule: after each committed step, run a secret scan, push to `main`, confirm `origin/main` matches local, and record it here.
 - **Checked before push:** no `.env`/key files, no secret patterns in the new changes, no AI attribution lines.

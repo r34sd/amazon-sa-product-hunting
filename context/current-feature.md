@@ -2,63 +2,136 @@
 
 # Current feature and delivery status
 
-- **Current stage:** Final UI design supplied; requirements aligned; implementation not verified.
-- **Primary reference:** `context/references/Product Hunting App v2.dc.html`.
-- **Next phase:** Phase 0 repository audit, then Phase 1 design-system and shell.
-- **Dashboard MD files:** Retained as implementation work packages; they are not runtime dependencies.
-- **Do not claim complete:** Supabase auth/RLS, product persistence, marketplace integrations, financial accuracy, AI citations, exports or deployment until individually implemented and tested.
+**How this file is kept:** updated after every step (owner request, 2026-11-05). *Current status* is a snapshot that is rewritten each time. *History* is append-only, newest first: one entry per step, with date, time, branch, commit, what changed, why, how it was verified, and anything left open. Commit IDs are those after the 2026-11-05 history clean-up.
+
+---
+
+## Current status (as of 2026-11-05 23:10)
+
+- **Stage:** The whole v2 interface runs on **fictional demo data**. Pages are server-rendered, with client components only for interaction. There is **no database and no real sign-in yet**.
+- **Working branch:** `feat/idle-sign-out` (contains all work).
+- **On GitHub** (private: `r34sd/amazon-sa-product-hunting`, `main` = `fcab300`): everything up to the 1-second lamp delay. **Not pushed yet:** the server-component refactor (`df5a8af`), automatic sign-out (`39eb109`) and this documentation update.
+- **Checks on the latest code:** `tsc`, `npm run lint`, `npm test` (62/62), `npm run build` all pass.
+- **⚠ Do not deploy.** There is no authentication or per-workspace isolation. Demo data sits in one shared in-memory store, so every visitor would see and change the same records. Deployment is blocked until Phase 4 (and Phase 9) are done and approved.
+
+### Waiting on the owner
+1. **Push to GitHub:** push the refactor, the inactivity sign-out and this doc update to `main`?
+2. **Phase 4 decisions:** (a) sign-in method: email + password, Google, or email link; (b) Neon database: owner creates it, or approves Claude setting it up; (c) workspace roles: owner + member only, or invites too.
+3. **Quality gaps to fix before Phase 4** (needs approval to add two dev tools, `server-only` and Playwright): see *Known gaps* 1–3.
+4. **Sign-off:** Phases 1–3 were never explicitly approved. "Proceed" was taken as approval.
+
+### Known gaps (open)
+1. **Browser tests aren't in the repo.** The Chrome checks were throwaway scripts; there are no committed, repeatable end-to-end tests (Playwright) and **no CI**, both of which the testing spec requires.
+2. **No enforced server-only guard.** Server modules (`src/server/*`) stay off the client by convention only. Add `server-only` before Prisma arrives (database spec: never import the DB client into client code).
+3. Sign-in and onboarding are fully client components. Onboarding could become a server page with small client pieces.
+4. Not verified by hand: screen-reader behaviour; a full keyboard pass in a real browser.
+5. Not built: search; adding products to collections; editing product fields; saving calculator scenarios; AI assistant; XLSX/PDF export; member invites.
+6. Untracked duplicate files in the project root (safe to delete; deletion was blocked for Claude): `design/`, `Product Hunting App prototype/`, `Product Hunting App prototype.zip`, `Qannas-Design.zip`, `Product-Hunting-App-Nextjs.zip`, `Untitled`.
+
+### Standing decisions (owner)
+- Stack: Prisma 7 + Neon + Auth.js (not Supabase). The v2 HTML is the visual reference.
+- Keep AliExpress (the PRD lists all three platforms).
+- Pages render on the server; client components only where interaction needs them.
+- Lamp: one smooth fade-in (no flicker); 1 s pause before it lowers into view.
+- No Claude/AI attribution in commits or pull requests.
+
+---
 
 ## Phase checklist
-- [x] 0. Audit existing repository, versions, schema, auth and tests (2026-11-05, see `context/production/phase-0-audit.md`; awaiting owner review)
-  - Fixed: R1 `.env.example` tracked, R2 lint ignores prototype JS (lint passes), R5 `agentFeedback` removed, R7 shadcn moved to devDependencies (0 prod audit findings), R9 README run section, R10 baseline committed on `chore/phase-0-baseline`.
-  - Open: R3/R4 delete duplicate prototype copies (`design/`, `Product Hunting App prototype/` + `.zip`) and `Untitled`, which needs owner action because deletion was blocked by the permission system. R8 fix sits in the uncommitted `globals.css` draft pending Phase 1 approval. R6 is handled in Phase 2.
-- [x] 1. Implement design tokens and responsive app shell (2026-11-05, branch `feat/phase-1-shell`; awaiting owner review)
-  - Built: v2 tokens/keyframes/reduced-motion in `globals.css`; `AppShell`, `SidebarNav` (desktop ≥900px), `TopBar` (Sample data badge, workspace pill ≥1100px), `PageHeader`, `StateBlock` (empty/permission/error/upcoming), `LoadingSkeleton`, `Toast` + `useToast` (Motion, reduced-motion aware), `ProvenanceBadge`, `StatusPill`; placeholder pages for all 10 nav routes plus `/sign-in` and `/onboarding`; `/` redirects to `/dashboard`; `/design-states` review page (not in nav).
-  - Demo identity uses the seed-spec names ("Demo Product Research", "Demo Researcher"). Search, Add product, Sign out and the mobile menu are visible but disabled with explanations.
-  - Verified: `tsc`, `npm run lint`, `npm run build` pass (15 static routes). Screenshots at 1280/1000px, and at 390px through DevTools device emulation: no horizontal overflow on the 6 routes checked.
-  - Not verified by hand: screen-reader announcement of the toast; keyboard pass in a real browser; reduced-motion emulation (handled in CSS and Motion but not observed).
-  - Known Phase 1 limitation: below 900px there is no navigation yet (drawer = Phase 2).
-- [x] 2. Build navigation, auth and onboarding screens (2026-11-05, branch `feat/phase-2-navigation`, **front-end prototype only**; awaiting owner review)
-  - Built: desktop sidebar collapse (220px ↔ 64px icon rail, remembered per browser in localStorage with guarded access); mobile drawer below 900px (Base UI Dialog with focus trap, Esc, focus return, closes on navigation or when widened to desktop); sign-out link (demo: returns to sign-in); v2 lamp sign-in (pull cord, card is `inert` until the light is on, flare, then a lime arrival fade on the dashboard; reduced motion skips straight to the dashboard); 3-step onboarding (Account → Workspace → First product) with on-page validation and focus moved to each step heading. `/` now redirects to `/sign-in`.
-  - Honesty: sign-in and onboarding are labelled demo, nothing typed is sent or stored, "Forgot password?" is disabled, Supabase wording removed.
-  - Verified: `tsc`, `npm run lint`, `npm run build` pass. Scripted Chrome checks passed: lamp toggles `inert`; sign-in reaches `/dashboard`; collapse persists across reload; drawer opens with focus inside, Esc closes it and returns focus to the menu button; drawer link navigates and closes; onboarding errors and step focus work; reduced-motion sign-in skips the animation; no horizontal overflow at 390px on `/sign-in`, `/onboarding`, `/dashboard`. No console errors or warnings.
-  - Not verified: screen-reader announcements, a manual keyboard pass in a real browser.
-  - Not real yet: authentication, sessions and workspaces need Auth.js + Prisma + Neon (owner approval of providers and database).
-- [x] 3. Build dashboard and sample-data/empty states (2026-11-05, branch `feat/phase-3-dashboard`, **demo data**; awaiting owner review)
-  - Built: v2 dashboard with 4 metric cards (count-up; Shortlisted highlighted), Research activity chart (Saved/Quotes, 4W/8W/12W, hover/focus tooltips, beacon), Estimated profitability bars with target-margin slider and "n of m meet target", Research funnel (current counts; Approved shown as "Not tracked yet"), Top categories, rule-based sample insights (dismiss/restore). Sample-data notice on the page. Empty and partial-data previews on `/design-states`. `loading.tsx` and `error.tsx` for the dashboard.
-  - Data: fictional workspace in `src/lib/demo/fixtures.ts` following seed-spec (12 products, 3/4/3/2 statuses, 5 categories, 8 "Demo Supplier" quotes, 5 collections, 8 scenarios incl. a loss; no ASINs). Every figure is computed by `buildDashboard()` in `src/lib/dashboard.ts`; money in integer halalas; fixed "as of" date 2026-11-04.
-  - Assumptions shown in the UI: selling price assumed excl. VAT; fees illustrative; margin = (price − cost) ÷ price. The real calculator (VAT basis, fee schedules, ROI, break-even) is still the calculator phase.
-  - Added dev dependency **Vitest 4.1.12** (5.x needs `@types/node` ≥22; the project pins ^20) and `npm test`. 22 unit tests: formatting, scenario maths (profit, loss, zero price), fixture rules, every dashboard aggregate, empty and partial data.
-  - Verified: `tsc`, `npm run lint`, `npm test` (22/22), `npm run build` pass. Chrome checks: metric values, slider (15% → 3 of 8, 25% → 2 of 8), series/range toggles, week and bar tooltips on mouse hover (including the loss bar), insight dismiss/restore, reduced motion shows final numbers immediately, no horizontal overflow at 390px, empty/partial previews render, no console errors. Fixed during checks: line draw cut short in the 12W view (switched to clip reveal) and overlapping week labels on phones.
-  - Not verified: screen-reader pass; keyboard focus tooltips in a real browser (headless Chrome doesn't fire focus events in a background tab).
-  - Not wired yet: metric cards, bars, funnel and categories don't link anywhere until research and collections exist (the spec says to link only implemented pages).
-- [x] Design update (2026-11-05, branch `feat/qannas-design-update`): owner supplied `Qannas-Design.zip`. Only `Product Hunting App v2.dc.html` changed (now in `context/references/`, with its `README.txt`); v1, `support.js` and uploads are byte-identical. Changes were transitions only, and all are applied:
-  - Sign-in: the scaling lime flare is replaced by a soft full-screen dark fade with a faint lime glow (550ms); navigate at 1050ms (was 1500ms).
-  - Arrival: a plain dark fade-in (650ms) instead of the lime burst.
-  - New sign-out transition: blur and darken (750ms), navigate at 800ms, sign-in page fades in (600ms). Works from the sidebar and the mobile drawer; reduced motion skips it; "Signing out…" is announced.
-  - Verified: `tsc`, lint, 22 tests and build pass; Chrome checks of timings, drawer close, reduced motion and console (no errors).
-- [x] Remaining v2 screens on demo data (2026-11-05, branch `feat/remaining-screens`). Owner supplied `Product-Hunting-App-Nextjs.zip` (a separate Next 15 app) and asked to "fit the missing features, don't remove anything". The zip was used as a blueprint only; nothing existing was removed, and **AliExpress is kept** (PRD).
-  - Added: Product Research (save URL/ASIN with validation, status and category filters, table), Product record (field-by-field provenance, status buttons, delete with cascade confirmation, quotes, scenario breakdown, notes), Collections + detail (create collection), Compare (pick up to 3; missing/stale shown; best quote per currency, never converted), Suppliers (Alibaba / Made-in-China / AliExpress cards, quotes table, add-quote dialog with SAR/USD), Profit Calculator, AI Insights (assistant clearly not connected; example answer built by rules from demo records), Reports (real CSV download), Integrations (honest states, no "Connected"), Settings (read-only, real release notes). "+ Add product" in the header now opens Product Research.
-  - Shared demo store (`WorkspaceProvider`) so saves, status changes, quotes, deletes and new collections show across pages, including the dashboard, until refresh. Mutations are pure functions in `src/lib/workspace-actions.ts`, ready to move server-side.
-  - Deliberate differences from the zip: fictional seed-spec data (no ASINs or real company names; rating/reviews/rank Missing); no Supabase copy; calculator on exact BigInt decimals with **VAT as an editable input** (zip hardcoded 15% in floats); CSV export actually downloads with formula-injection protection; dialogs use Base UI (focus trap, Esc, focus return).
-  - Tests: 55 unit tests (ASIN parsing, calculator incl. the prototype's figures SAR 23.62 / 30.5% / 121% / SAR 54.94, CSV escaping, export, workspace actions).
-  - Verified: `tsc`, lint, 55/55 tests, build (detail routes partially prerendered; sidebar active state streams via Suspense). Chrome: every flow above, CSV contents, unknown-id states, no overflow at 390px on all 11 new routes, no console errors.
-  - Still demo-only: nothing persists (refresh resets), no real sign-in, search disabled, adding products to collections not built, AI not connected.
-- [x] Server-component refactor (2026-11-05, branch `refactor/server-components`). Owner: "all pages should be SSR and then we bring in client side interactive components" (PRD §8; project-overview "avoid turning entire pages into client components").
-  - Pages are server components reading `getWorkspace()` (`src/server/workspace-store.ts`, `'use cache'` + `cacheTag("workspace")`). Mutations are Server Actions (`src/server/actions.ts`) that validate with the pure `lib/workspace-actions` and call `updateTag("workspace")`.
-  - Client islands only: sidebar/drawer, metric count-up, activity and profitability charts, insight dismiss, save-product form, add-quote / delete / new-collection dialogs, calculator, sign-in lamp, onboarding steps, toast notifier.
-  - No client JS needed for: research filters (`?status=&category=`), compare selection (`?ids=`), table row links, status changes (server-action forms; verified with a plain no-JS POST), CSV export (GET form → `/reports/export` route handler), reset demo (Settings).
-  - Behaviour change: demo changes now persist on the server (in memory) until "Reset demo data" in Settings or a server restart, instead of resetting on browser refresh.
-  - Verified: `tsc`, lint, 55/55 tests, build; raw server HTML contains page content with no JS; every action in Chrome; CSV route (200 download, 400 on empty selection); no overflow at 390px; no console errors.
-- [x] Automatic sign-out on inactivity (2026-11-05, branch `feat/idle-sign-out`). Owner: "if the browser is idle automatically sign out".
-  - Policy in `src/lib/idle-policy.ts`: 15 min without activity signs out; a dialog warns during the final 60 s with a countdown, "Stay signed in" (focused) and "Sign out now" (WCAG 2.2.1). Timestamp-based, so sleep and background tabs resolve correctly. 7 unit tests.
-  - `IdleSignOut` client island in the app shell: activity = pointer, keyboard, wheel, touch, scroll. During the warning only an explicit choice counts. Activity is shared across tabs; signing out in one tab signs out the others (`session-signals.ts`). The sign-in screen says why ("after 15 minutes of inactivity" / "in another tab").
-  - Dev-only override for testing: `localStorage` `ph.debug.idleTimeoutMs` / `ph.debug.idleWarningMs` (ignored in production builds).
-  - Verified (dev server, 20 s / 8 s override): warning at 12 s idle with focus on "Stay signed in"; mouse movement doesn't dismiss it; "Stay signed in" resets; 25 s of activity never warns; idle expiry signs out with the notice; activity in tab B keeps tab A signed in; signing out in A signs out B. tsc, lint, 62/62 tests, build pass.
-  - **Not a security control yet**: there is no real session. When Auth.js is added, the server must also expire sessions (maxAge / updateAge).
-- [ ] 4. Implement authenticated workspaces and RLS
-- [ ] 5. Implement research records and collections
-- [ ] 6. Implement supplier quotes and comparison
-- [ ] 7. Implement tested profit scenarios
-- [ ] 8. Add evidence-grounded AI and CSV export
-- [ ] 9. Security review, end-to-end tests and private deployment approval
+
+| Phase | Status |
+|---|---|
+| 0. Repository audit | ✅ Done (see History 2026-11-05 19:30) |
+| 1. Design tokens and app shell | ✅ Done (19:42) |
+| 2. Navigation, sign-in and onboarding (demo) | ✅ Done (19:53) |
+| 3. Dashboard on demo data | ✅ Done (20:15) |
+| 4. Authenticated workspaces (Auth.js + Prisma + Neon) | ⏳ Not started; waiting on owner decisions |
+| 5. Research records and collections | 🟡 Screens and server actions done on an in-memory store; no database |
+| 6. Supplier quotes and comparison | 🟡 Same as 5 |
+| 7. Tested profit scenarios | 🟡 Exact, tested calculator; saving scenarios not built |
+| 8. Evidence-grounded AI and CSV export | 🟡 CSV export done on the server; AI not connected |
+| 9. Security review, E2E tests, private deployment | ⏳ Not started (idle sign-out is UI-only; server session expiry comes with Auth.js) |
+
+---
+
+## History (newest first)
+
+### 2026-11-05 23:10 · Progress tracking restructured
+- **Why:** owner asked for this file to be updated at every step, with a history.
+- **What:** split into *Current status* (snapshot), *Phase checklist* and append-only *History*. Back-filled the steps that hadn't been recorded (hydration fix, sign-out lamp reset, single-fade lamp, arrival delay, 1 s pause, GitHub push, history clean-up) and the honest compliance gaps from the CLAUDE.md review.
+- **Branch:** `feat/idle-sign-out`.
+
+### 2026-11-05 23:00 · CLAUDE.md compliance review
+- **Why:** owner asked whether the CLAUDE.md rules are being followed, since this is a production app.
+- **Result:** stack, no-deploy/no-migration rules, audit-first, v2 reference, data honesty, exact money maths and server-side validation are followed. Gaps were recorded under *Known gaps* (no committed E2E/CI, no `server-only` guard, tracker gaps, phase sign-off assumed, unverified a11y, client-only onboarding). Fixing gaps 1–2 needs owner approval for new dev tools.
+
+### 2026-11-05 22:56 · Automatic sign-out on inactivity (`39eb109`, `feat/idle-sign-out`)
+- **Why:** owner: "if the browser is idle automatically sign out".
+- **What:** `src/lib/idle-policy.ts`: 15 min without activity signs out, with a 60 s warning dialog (countdown, "Stay signed in" focused, "Sign out now"; WCAG 2.2.1). Timestamp-based, so sleep and background tabs resolve correctly. `IdleSignOut` client island in the app shell: pointer, keyboard, wheel, touch and scroll count as activity; during the warning only an explicit choice counts. Activity is shared across tabs, and signing out in one tab signs out the others (`session-signals.ts`). The sign-in screen says why. Dev-only `localStorage` override `ph.debug.idleTimeoutMs` / `ph.debug.idleWarningMs` (ignored in production).
+- **Verified:** 7 new unit tests (62 total). Chrome against the owner's dev server with a 20 s / 8 s override: warning at 12 s, mouse movement doesn't dismiss it, "Stay signed in" resets, 25 s of activity never warns, expiry signs out with the notice, activity in tab B keeps tab A signed in, signing out in A signs out B. `tsc`, lint, build pass.
+- **Open:** UI convenience only. Auth.js must also expire sessions on the server.
+
+### 2026-11-05 22:41 · Server-component refactor (`df5a8af`, `refactor/server-components`)
+- **Why:** owner: "all pages should be SSR and then we bring in client side interactive components" (PRD §8; project-overview: avoid whole-page client components).
+- **What:** pages are server components reading `getWorkspace()` (`src/server/workspace-store.ts`, `'use cache'` + `cacheTag("workspace")`). Mutations are Server Actions (`src/server/actions.ts`) that validate with `lib/workspace-actions` and call `updateTag`. Client islands only for: sidebar/drawer, count-up, the two charts, insight dismiss, save form, quote/delete/collection dialogs, calculator, sign-in, onboarding, toasts. No client JS needed for filters (`?status=&category=`), compare (`?ids=`), row links, status changes (server-action forms), CSV export (`/reports/export` route) or "Reset demo data" (Settings). `ui-kit` made server-safe; modal moved to a client module.
+- **Behaviour change:** demo changes persist in server memory until "Reset demo data" or a server restart.
+- **Verified:** raw server HTML contains page content with no JS; a status form submitted as a plain no-JS POST changed the record; every action in Chrome; CSV 200 download / 400 on empty selection; no overflow at 390 px; no console errors. Found and fixed a leftover client `onSubmit` in AI Insights.
+
+### 2026-11-05 22:30 · Claude attribution removed from history
+- **Why:** owner: "dont add claude authorship".
+- **What:** 12 commit messages rewritten without the `Co-Authored-By: Claude` line (code identical; IDs changed), force-pushed to `main` with lease. GitHub shows 0 such commits and contributors = `r34sd` only. Saved as a standing preference: no AI attribution in commits or PRs. Old history kept locally under `refs/original/` (can be deleted).
+
+### 2026-11-05 22:10 · Pushed to GitHub (private)
+- **Why:** owner: "push the version into the github and make it private".
+- **What:** created private repo `r34sd/amazon-sa-product-hunting`; pushed as `main`. Before pushing: secret scan found nothing, the only env file is `.env.example` (placeholders), and the author email is GitHub noreply. Duplicate zips/folders were never committed.
+
+### 2026-11-05 22:01 · Longer pause before the lamp (`fcab300`)
+- **Why:** owner: "add bit of more delay".
+- **What:** `LAMP_DELAY_MS` 600 → 1000 ms. **Verified:** lamp appears at ~1.1 s, settles at ~1.8 s, hint at ~1.8 s.
+
+### 2026-11-05 21:59 · Lamp lowers into view on arrival (`9a91b12`)
+- **Why:** owner: add a little delay on arrival before the lamp loads.
+- **What:** `phLampIn` keyframes: hidden (`visibility`) and unclickable during the pause, then the lamp lowers 48 px into place over 900 ms; the hint fades in after. Reduced motion shows it at once. **Verified** frame by frame: never clickable while invisible.
+
+### 2026-11-05 21:53 · Lamp turns on with one smooth fade (`4267b71`)
+- **Why:** owner: "the lamp should not blink twice while signed out".
+- **What:** the prototype's `lampFlicker` (dips to 0.15 and 0.35 opacity, read as two blinks) replaced by a single 450 ms fade (`lampOn`). Sign-in/sign-out state resets moved to `useLayoutEffect` per Next's preserving-UI-state guide. **Verified:** beam opacity rises monotonically, 0 dips, on a fresh visit and after sign-out; a frame-by-frame film of sign-out showed the lamp never lit.
+
+### 2026-11-05 21:42 · Sign-out no longer leaves the lamp stuck on (`cd948f6`)
+- **Why:** owner: after sign-out the animation stayed stuck with the lamp on.
+- **Cause:** Next 16 keeps visited pages mounted but hidden (React `<Activity>`), so sign-in returned mid-sign-in (lamp on, "Opening demo…", fade overlay), and the app shell kept its sign-out overlay/timer.
+- **What:** reset both when hidden. **Verified:** two full sign-in/sign-out rounds end on a dark sign-in screen.
+
+### 2026-11-05 21:38 · Hydration warning from a browser extension (`36e65fa`)
+- **Why:** owner reported a hydration mismatch on `<html>`.
+- **Cause:** a Chrome extension adds `crxemulator` attributes before React loads (not app code).
+- **What:** `suppressHydrationWarning` on `<html>` only; mismatches inside the app are still reported.
+
+### 2026-11-05 21:31 · Remaining v2 screens on demo data (`d6fb85a`, `feat/remaining-screens`)
+- **Why:** owner supplied `Product-Hunting-App-Nextjs.zip` (a separate Next 15 app) and asked to "fit the missing features, don't remove anything".
+- **What:** the zip used as a blueprint only; nothing removed; **AliExpress kept**. Added Product Research (URL/ASIN save with validation, filters, table), Product record (field provenance, status, delete with cascade confirmation, quotes, scenario, notes), Collections + detail, Compare (missing/stale visible; best quote per currency, never converted), Suppliers (3 platforms, add-quote dialog with SAR/USD), Profit Calculator (exact BigInt decimals, **editable VAT**), AI Insights (clearly not connected; rule-based example), Reports (CSV with formula-injection protection), Integrations (honest states), Settings. Zip conflicts fixed: Supabase copy, real-looking ASINs/companies, hardcoded 15% VAT in floats.
+- **Verified:** 55 unit tests (incl. the prototype's figures SAR 23.62 / 30.5% / 121% / SAR 54.94); every flow in Chrome; no overflow at 390 px; no console errors.
+
+### 2026-11-05 20:24 · Qannas design update (`926e53c`, `feat/qannas-design-update`)
+- **Why:** owner supplied `Qannas-Design.zip`; only the v2 HTML changed (transitions).
+- **What:** v2 reference updated in `context/references/` (+ `README.txt`). Sign-in: soft dark fade (550 ms), navigate at 1050 ms. Arrival: plain dark fade (650 ms). New sign-out transition: blur/darken (750 ms), then sign-in fades in (600 ms); reduced motion skips it.
+- **Verified:** timings, drawer close, reduced motion and console in Chrome.
+
+### 2026-11-05 20:15 · Phase 3: dashboard on demo data (`6797995`, `feat/phase-3-dashboard`)
+- **What:** metric cards (count-up), research activity chart (Saved/Quotes, 4W/8W/12W, tooltips), estimated profitability with target-margin slider, research funnel (Approved = "Not tracked yet"), top categories, rule-based sample insights; sample-data notice; empty/partial previews; loading/error routes. Fictional seed-spec fixtures (12 products, 3/4/3/2 statuses, no ASINs, "Demo Supplier A–H", 5 collections, 8 scenarios incl. a loss); every figure computed by `buildDashboard()`; integer halalas; fixed as-of date. Added **Vitest 4.1.12** (5.x needs `@types/node` ≥22).
+- **Verified:** 22 unit tests; values match hand calculations; fixed a cut-off chart line and overlapping phone labels during checks.
+
+### 2026-11-05 19:53 · Phase 2: navigation, demo sign-in and onboarding (`de3d227`, `feat/phase-2-navigation`)
+- **What:** collapsible sidebar (remembered per browser), mobile drawer (focus trap, Esc, focus return), sign-out, v2 lamp sign-in (demo; nothing sent or stored), 3-step onboarding with validation and step focus. `/` → `/sign-in`.
+- **Verified:** scripted Chrome checks of every interaction; reduced motion; no overflow at 390 px. Found and stopped a stale Phase 1 server that had skewed the first test run.
+
+### 2026-11-05 19:42 · Phase 1: design tokens, app shell, shared states (`dbe0ab9`, `feat/phase-1-shell`)
+- **What:** v2 tokens/keyframes/reduced motion; AppShell, sidebar, top bar (Sample data badge), page header, state blocks, skeleton, toast, provenance/status labels; placeholder pages; `/design-states` review page. Demo identity per seed spec. Unbuilt actions disabled with explanations.
+- **Verified:** screenshots at 1280/1000 px and emulated 390 px.
+
+### 2026-11-05 19:30 · Phase 0: repository audit and fixes (`54044ce`, `1009f27`, `chore/phase-0-baseline`)
+- **What:** audit and gap analysis in `context/production/phase-0-audit.md`. Fixed: `.env.example` tracked, lint ignores prototype JS, `agentFeedback` removed (it rewrote `AGENTS.md`), shadcn moved to devDependencies (0 prod audit findings), README run section, baseline committed.
+- **Open from audit:** delete duplicate prototype copies and `Untitled` (blocked for Claude; see *Known gaps* 6).
+
+### 2026-11-03 22:01 · Project created (`a85fbfa`)
+- Create Next App scaffold (Next 16, React 19, Tailwind 4); shadcn/ui components, documentation kit and v2 prototype added by the owner before Phase 0.

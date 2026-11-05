@@ -8,7 +8,7 @@ import { cn } from "@/lib/utils";
 import { PageReveal, markReveal } from "@/components/layout/page-reveal";
 
 /** Arrival: pause before the lamp appears, then how long it takes to lower into view. */
-const LAMP_DELAY_MS = 600;
+const LAMP_DELAY_MS = 1000;
 const LAMP_IN_MS = 900;
 
 const prefersReducedMotion = () =>

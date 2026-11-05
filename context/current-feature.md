@@ -2,23 +2,22 @@
 
 # Current feature and delivery status
 
-**How this file is kept:** updated after every step (owner request, 2026-11-05). *Current status* is a snapshot that is rewritten each time. *History* is append-only, newest first: one entry per step, with date, time, branch, commit, what changed, why, how it was verified, and anything left open. Commit IDs are those after the 2026-11-05 history clean-up. A commit can't contain its own ID, so an entry for a docs-only commit gets its ID at the next update.
+**How this file is kept:** updated after every step, and every step is pushed to GitHub `main` right after it's committed (owner requests, 2026-11-05). *Current status* is a snapshot that is rewritten each time. *History* is append-only, newest first: one entry per step, with date, time, branch, commit, what changed, why, how it was verified, and anything left open. Commit IDs are those after the 2026-11-05 history clean-up. A commit can't contain its own ID, so an entry for a docs-only commit gets its ID at the next update.
 
 ---
 
-## Current status (as of 2026-11-05 23:10)
+## Current status (as of 2026-11-05 23:25)
 
 - **Stage:** The whole v2 interface runs on **fictional demo data**. Pages are server-rendered, with client components only for interaction. There is **no database and no real sign-in yet**.
-- **Working branch:** `feat/idle-sign-out` (contains all work).
-- **On GitHub** (private: `r34sd/amazon-sa-product-hunting`, `main` = `fcab300`): everything up to the 1-second lamp delay. **Not pushed yet:** the server-component refactor (`df5a8af`), automatic sign-out (`39eb109`) and this documentation update.
+- **Working branch:** `feat/idle-sign-out` (contains all work); pushed to GitHub as `main`.
+- **On GitHub** (private: `r34sd/amazon-sa-product-hunting`, branch `main`): **everything**, up to and including this update. Every future step is pushed right after it's committed.
 - **Checks on the latest code:** `tsc`, `npm run lint`, `npm test` (62/62), `npm run build` all pass.
 - **⚠ Do not deploy.** There is no authentication or per-workspace isolation. Demo data sits in one shared in-memory store, so every visitor would see and change the same records. Deployment is blocked until Phase 4 (and Phase 9) are done and approved.
 
 ### Waiting on the owner
-1. **Push to GitHub:** push the refactor, the inactivity sign-out and this doc update to `main`?
-2. **Phase 4 decisions:** (a) sign-in method: email + password, Google, or email link; (b) Neon database: owner creates it, or approves Claude setting it up; (c) workspace roles: owner + member only, or invites too.
-3. **Quality gaps to fix before Phase 4** (needs approval to add two dev tools, `server-only` and Playwright): see *Known gaps* 1–3.
-4. **Sign-off:** Phases 1–3 were never explicitly approved. "Proceed" was taken as approval.
+1. **Phase 4 decisions:** (a) sign-in method: email + password, Google, or email link; (b) Neon database: owner creates it, or approves Claude setting it up; (c) workspace roles: owner + member only, or invites too.
+2. **Quality gaps to fix before Phase 4** (needs approval to add two dev tools, `server-only` and Playwright): see *Known gaps* 1–3.
+3. **Sign-off:** Phases 1–3 were never explicitly approved. "Proceed" was taken as approval.
 
 ### Known gaps (open)
 1. **Browser tests aren't in the repo.** The Chrome checks were throwaway scripts; there are no committed, repeatable end-to-end tests (Playwright) and **no CI**, both of which the testing spec requires.
@@ -34,6 +33,7 @@
 - Pages render on the server; client components only where interaction needs them.
 - Lamp: one smooth fade-in (no flicker); 1 s pause before it lowers into view.
 - No Claude/AI attribution in commits or pull requests.
+- Update this file after every step (status + history), and push every committed step to GitHub `main` (after a secret scan; never force-push without explicit approval).
 
 ---
 
@@ -55,6 +55,11 @@
 ---
 
 ## History (newest first)
+
+### 2026-11-05 23:25 · Pushed all local work to GitHub; push-every-step rule
+- **Why:** owner: "push every update into the github for version control as well to stay on track".
+- **What:** fast-forward push of `feat/idle-sign-out` to `main` (no force): server-component refactor (`df5a8af`), automatic sign-out (`39eb109`), tracking restructure (`be17170`), history ID fix (`58db957`) and this entry. New standing rule: after each committed step, run a secret scan, push to `main`, confirm `origin/main` matches local, and record it here.
+- **Checked before push:** no `.env`/key files, no secret patterns in the new changes, no AI attribution lines.
 
 ### 2026-11-05 23:10 · Progress tracking restructured (`be17170`)
 - **Why:** owner asked for this file to be updated at every step, with a history.

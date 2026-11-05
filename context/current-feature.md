@@ -10,6 +10,8 @@
 
 ## Phase checklist
 - [x] 0. Audit existing repository, versions, schema, auth and tests (2026-11-05, see `context/production/phase-0-audit.md`; awaiting owner review)
+  - Fixed: R1 `.env.example` tracked, R2 lint ignores prototype JS (lint passes), R5 `agentFeedback` removed, R7 shadcn moved to devDependencies (0 prod audit findings), R9 README run section, R10 baseline committed on `chore/phase-0-baseline`.
+  - Open: R3/R4 delete duplicate prototype copies (`design/`, `Product Hunting App prototype/` + `.zip`) and `Untitled`, which needs owner action because deletion was blocked by the permission system. R8 fix sits in the uncommitted `globals.css` draft pending Phase 1 approval. R6 is handled in Phase 2.
 - [ ] 1. Implement design tokens and responsive app shell
 - [ ] 2. Build navigation, auth and onboarding screens
 - [ ] 3. Build dashboard and sample-data/empty states

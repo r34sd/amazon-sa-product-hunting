@@ -27,7 +27,14 @@ export const viewport: Viewport = {
 
 export default function RootLayout({ children }: LayoutProps<"/">) {
   return (
-    <html lang="en" className={`dark ${geistSans.variable} ${geistMono.variable} h-full antialiased`}>
+    // suppressHydrationWarning: browser extensions (e.g. one adding `crxemulator` attributes)
+    // modify <html> before React loads. This only ignores attribute differences on this
+    // element itself; mismatches anywhere inside the app are still reported.
+    <html
+      lang="en"
+      className={`dark ${geistSans.variable} ${geistMono.variable} h-full antialiased`}
+      suppressHydrationWarning
+    >
       <body className="min-h-full">{children}</body>
     </html>
   );

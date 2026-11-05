@@ -105,7 +105,7 @@ export function SidebarContent({ collapsed = false, onNavigate, headerAction, fo
           </div>
           <button
             type="button"
-            onClick={signOut}
+            onClick={() => signOut("manual")}
             aria-label="Sign out of demo"
             title="Sign out of demo (returns to the sign-in screen)"
             className="grid size-8 flex-none place-items-center rounded-[9px] border border-line text-dim transition-colors duration-150 hover:border-danger-line hover:bg-danger/8 hover:text-danger"

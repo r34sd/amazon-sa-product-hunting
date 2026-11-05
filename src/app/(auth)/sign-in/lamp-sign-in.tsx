@@ -1,11 +1,13 @@
 "use client";
 
-import { useLayoutEffect, useRef, useState } from "react";
+import { useLayoutEffect, useRef, useState, useSyncExternalStore } from "react";
 import Link from "next/link";
 import { useRouter } from "next/navigation";
 
 import { cn } from "@/lib/utils";
+import { IDLE_TIMEOUT_MS, describeDuration } from "@/lib/idle-policy";
 import { PageReveal, markReveal } from "@/components/layout/page-reveal";
+import { clearSignOutReason, readSignOutReason, subscribeSignOutReason } from "@/components/layout/session-signals";
 
 /** Arrival: pause before the lamp appears, then how long it takes to lower into view. */
 const LAMP_DELAY_MS = 1000;
@@ -25,6 +27,8 @@ export function LampSignIn() {
   const [signingIn, setSigningIn] = useState(false);
   const [flare, setFlare] = useState(false);
   const timers = useRef<ReturnType<typeof setTimeout>[]>([]);
+  // Why the last sign-out happened (inactivity / another tab), shown under the hint.
+  const signOutReason = useSyncExternalStore(subscribeSignOutReason, readSignOutReason, () => null);
 
   // Next keeps visited pages mounted but hidden (React <Activity>) and shows the same
   // instance again on return. Reset the transition when the page is hidden so that,
@@ -57,6 +61,7 @@ export function LampSignIn() {
   const signIn = (e: React.FormEvent) => {
     e.preventDefault();
     if (signingIn) return;
+    clearSignOutReason();
     if (prefersReducedMotion()) {
       router.push("/dashboard");
       return;
@@ -146,6 +151,14 @@ export function LampSignIn() {
       >
         {lampOn ? "Light’s on" : "Pull the cord to sign in"}
       </p>
+
+      {signOutReason === "idle" || signOutReason === "other-tab" ? (
+        <p role="status" className="relative z-[2] mt-3 rounded-full border border-line bg-panel/80 px-3.5 py-1.5 text-xs text-ink-2">
+          {signOutReason === "idle"
+            ? `You were signed out after ${describeDuration(IDLE_TIMEOUT_MS)} of inactivity.`
+            : "You were signed out in another tab."}
+        </p>
+      ) : null}
 
       {/* sign-in card: hidden from interaction until the light is on */}
       <div

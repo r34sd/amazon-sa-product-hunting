@@ -50,6 +50,12 @@
   - No client JS needed for: research filters (`?status=&category=`), compare selection (`?ids=`), table row links, status changes (server-action forms; verified with a plain no-JS POST), CSV export (GET form → `/reports/export` route handler), reset demo (Settings).
   - Behaviour change: demo changes now persist on the server (in memory) until "Reset demo data" in Settings or a server restart, instead of resetting on browser refresh.
   - Verified: `tsc`, lint, 55/55 tests, build; raw server HTML contains page content with no JS; every action in Chrome; CSV route (200 download, 400 on empty selection); no overflow at 390px; no console errors.
+- [x] Automatic sign-out on inactivity (2026-11-05, branch `feat/idle-sign-out`). Owner: "if the browser is idle automatically sign out".
+  - Policy in `src/lib/idle-policy.ts`: 15 min without activity signs out; a dialog warns during the final 60 s with a countdown, "Stay signed in" (focused) and "Sign out now" (WCAG 2.2.1). Timestamp-based, so sleep and background tabs resolve correctly. 7 unit tests.
+  - `IdleSignOut` client island in the app shell: activity = pointer, keyboard, wheel, touch, scroll. During the warning only an explicit choice counts. Activity is shared across tabs; signing out in one tab signs out the others (`session-signals.ts`). The sign-in screen says why ("after 15 minutes of inactivity" / "in another tab").
+  - Dev-only override for testing: `localStorage` `ph.debug.idleTimeoutMs` / `ph.debug.idleWarningMs` (ignored in production builds).
+  - Verified (dev server, 20 s / 8 s override): warning at 12 s idle with focus on "Stay signed in"; mouse movement doesn't dismiss it; "Stay signed in" resets; 25 s of activity never warns; idle expiry signs out with the notice; activity in tab B keeps tab A signed in; signing out in A signs out B. tsc, lint, 62/62 tests, build pass.
+  - **Not a security control yet**: there is no real session. When Auth.js is added, the server must also expire sessions (maxAge / updateAge).
 - [ ] 4. Implement authenticated workspaces and RLS
 - [ ] 5. Implement research records and collections
 - [ ] 6. Implement supplier quotes and comparison

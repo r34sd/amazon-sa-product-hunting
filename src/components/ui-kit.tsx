@@ -20,7 +20,8 @@ export function Button({
   variant = "lime",
   className,
   ...rest
-}: React.ButtonHTMLAttributes<HTMLButtonElement> & { variant?: keyof Omit<typeof btn, "base"> }) {
+}: React.ComponentProps<"button"> & { variant?: keyof Omit<typeof btn, "base"> }) {
+  // React 19: `ref` arrives as a normal prop and is forwarded by the spread.
   return <button type="button" {...rest} className={cn(btn.base, btn[variant], className)} />;
 }
 

@@ -4,6 +4,7 @@ import { createContext, useCallback, useContext, useLayoutEffect, useMemo, useRe
 import { useRouter } from "next/navigation";
 
 import { markReveal } from "@/components/layout/page-reveal";
+import { broadcastSignOut, setSignOutReason, type SignOutReason } from "@/components/layout/session-signals";
 
 /* ------------------------------------------------------------------
    Desktop sidebar collapse: a per-viewer convenience kept in localStorage.
@@ -47,8 +48,11 @@ type ShellState = {
   toggleCollapsed: () => void;
   drawerOpen: boolean;
   setDrawerOpen: (open: boolean) => void;
-  /** Demo sign-out: blur/darken transition, then the sign-in screen (Qannas design update). */
-  signOut: () => void;
+  /**
+   * Demo sign-out: blur/darken transition, then the sign-in screen (Qannas design update).
+   * Also signs out other open tabs and records the reason for the sign-in screen.
+   */
+  signOut: (reason?: SignOutReason) => void;
 };
 
 const ShellContext = createContext<ShellState | null>(null);
@@ -77,8 +81,11 @@ export function ShellProvider({ children }: { children: React.ReactNode }) {
     };
   }, []);
 
-  const signOut = useCallback(() => {
+  const signOut = useCallback((reason: SignOutReason = "manual") => {
     if (signOutTimer.current) return;
+    setSignOutReason(reason);
+    // Tell other tabs (they react with reason "other-tab" and don't re-broadcast).
+    if (reason !== "other-tab") broadcastSignOut(reason);
     setDrawerOpen(false);
     if (window.matchMedia("(prefers-reduced-motion: reduce)").matches) {
       router.push("/sign-in");

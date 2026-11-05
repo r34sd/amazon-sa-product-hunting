@@ -12,6 +12,7 @@ export function Modal({
   title,
   description,
   danger,
+  initialFocus,
   children,
 }: {
   open: boolean;
@@ -19,6 +20,8 @@ export function Modal({
   title: string;
   description?: React.ReactNode;
   danger?: boolean;
+  /** Element to focus when the dialog opens (defaults to the first focusable element). */
+  initialFocus?: React.RefObject<HTMLElement | null>;
   children: React.ReactNode;
 }) {
   return (
@@ -26,6 +29,7 @@ export function Modal({
       <Dialog.Portal>
         <Dialog.Backdrop className="fixed inset-0 z-[60] bg-black/65 transition-opacity duration-200 data-[ending-style]:opacity-0 data-[starting-style]:opacity-0" />
         <Dialog.Popup
+          initialFocus={initialFocus}
           role={danger ? "alertdialog" : "dialog"}
           className={cn(
             "fixed top-1/2 left-1/2 z-[61] flex max-h-[calc(100vh-40px)] w-[calc(100%-40px)] -translate-x-1/2 -translate-y-1/2 flex-col gap-3.5 overflow-y-auto rounded-[18px] border bg-panel p-6 shadow-[0_24px_64px_rgba(0,0,0,.5)] outline-none transition-[opacity,scale] duration-200 data-[ending-style]:scale-95 data-[ending-style]:opacity-0 data-[starting-style]:scale-95 data-[starting-style]:opacity-0",

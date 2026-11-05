@@ -1,6 +1,6 @@
 "use client";
 
-import { useEffect, useRef, useState } from "react";
+import { useLayoutEffect, useRef, useState } from "react";
 import Link from "next/link";
 import { useRouter } from "next/navigation";
 
@@ -23,9 +23,12 @@ export function LampSignIn() {
   const timers = useRef<ReturnType<typeof setTimeout>[]>([]);
 
   // Next keeps visited pages mounted but hidden (React <Activity>) and shows the same
-  // instance again on return. Effect cleanups run when the page is hidden, so reset the
-  // transition here: after signing out, the screen starts dark with the cord ready.
-  useEffect(() => {
+  // instance again on return. Reset the transition when the page is hidden so that,
+  // after signing out, the screen starts dark with the cord ready. useLayoutEffect
+  // (not useEffect) makes the cleanup run synchronously BEFORE hiding, so the stale
+  // "lamp on" frame is never painted on return (no double blink). See Next's
+  // "preserving-ui-state" guide.
+  useLayoutEffect(() => {
     const pending = timers.current;
     return () => {
       pending.forEach(clearTimeout);
@@ -98,7 +101,7 @@ export function LampSignIn() {
         {lampOn ? (
           <div
             aria-hidden="true"
-            className="pointer-events-none absolute top-[206px] left-1/2 h-[720px] w-[min(980px,140vw)] -translate-x-1/2 [animation:lampFlicker_900ms_ease-out_both]"
+            className="pointer-events-none absolute top-[206px] left-1/2 h-[720px] w-[min(980px,140vw)] -translate-x-1/2 [animation:lampOn_450ms_ease-out_both]"
             style={{
               clipPath: "polygon(43% 0, 57% 0, 100% 100%, 0 100%)",
               background: "linear-gradient(to bottom, rgba(214,245,140,.34), rgba(183,228,75,.08) 55%, rgba(183,228,75,0) 85%)",

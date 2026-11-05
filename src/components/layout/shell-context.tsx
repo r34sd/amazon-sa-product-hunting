@@ -1,6 +1,6 @@
 "use client";
 
-import { createContext, useCallback, useContext, useEffect, useMemo, useRef, useState, useSyncExternalStore } from "react";
+import { createContext, useCallback, useContext, useLayoutEffect, useMemo, useRef, useState, useSyncExternalStore } from "react";
 import { useRouter } from "next/navigation";
 
 import { markReveal } from "@/components/layout/page-reveal";
@@ -66,7 +66,8 @@ export function ShellProvider({ children }: { children: React.ReactNode }) {
   // The app shell is kept mounted but hidden after leaving it (React <Activity>), so
   // reset the sign-out transition when hidden: otherwise the blur overlay would cover
   // the app on the next sign-in and the leftover timer would block signing out again.
-  useEffect(() => {
+  // useLayoutEffect so the reset lands before hiding (no stale frame on return).
+  useLayoutEffect(() => {
     const timer = signOutTimer;
     return () => {
       clearTimeout(timer.current);

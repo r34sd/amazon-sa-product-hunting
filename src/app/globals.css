@@ -1,26 +1,184 @@
 @import "tailwindcss";
+@import "tw-animate-css";
+@import "shadcn/tailwind.css";
 
-:root {
-  --background: #ffffff;
-  --foreground: #171717;
+@custom-variant dark (&:is(.dark *));
+
+/* ------------------------------------------------------------------
+   Product Hunting design tokens (spec §9A). Dark-only for now.
+   ------------------------------------------------------------------ */
+@theme {
+  --breakpoint-nav: 900px;   /* sidebar becomes a drawer below this */
+  --breakpoint-wide: 1100px; /* workspace pill shows at/above this */
+
+  --color-canvas: #0b0b0c;
+  --color-panel: #18191a;
+  --color-panel-hover: #1e2021;
+  --color-deep: #0f1011;
+  --color-line: #282a2b;
+  --color-line-soft: #232526;
+  --color-line-strong: #3a3d3f;
+  --color-ink: #f6f7f8;
+  --color-ink-2: #c9cdd0;
+  --color-dim: #9a9d9f;
+  --color-faint: #6c7072;
+  --color-paper: #f8f9fa;
+  --color-on-lime: #111213;
+  --color-lime: #b7e44b;
+  --color-lime-hi: #d3f27f;
+  --color-lime-line: #3d4e1c;
+  --color-amber: #e9b44c;
+  --color-amber-line: #3a2f17;
+  --color-stale: #c9a35a;
+  --color-danger: #f07167;
+  --color-danger-line: #4a2a27;
 }
 
 @theme inline {
   --color-background: var(--background);
   --color-foreground: var(--foreground);
-  --font-sans: var(--font-geist-sans);
-  --font-mono: var(--font-geist-mono);
+  --font-sans: var(--font-geist-sans), system-ui, sans-serif;
+  --font-mono: var(--font-geist-mono), ui-monospace, monospace;
+  --font-heading: var(--font-sans);
+  --color-sidebar-ring: var(--sidebar-ring);
+  --color-sidebar-border: var(--sidebar-border);
+  --color-sidebar-accent-foreground: var(--sidebar-accent-foreground);
+  --color-sidebar-accent: var(--sidebar-accent);
+  --color-sidebar-primary-foreground: var(--sidebar-primary-foreground);
+  --color-sidebar-primary: var(--sidebar-primary);
+  --color-sidebar-foreground: var(--sidebar-foreground);
+  --color-sidebar: var(--sidebar);
+  --color-chart-5: var(--chart-5);
+  --color-chart-4: var(--chart-4);
+  --color-chart-3: var(--chart-3);
+  --color-chart-2: var(--chart-2);
+  --color-chart-1: var(--chart-1);
+  --color-ring: var(--ring);
+  --color-input: var(--input);
+  --color-border: var(--border);
+  --color-destructive: var(--destructive);
+  --color-accent-foreground: var(--accent-foreground);
+  --color-accent: var(--accent);
+  --color-muted-foreground: var(--muted-foreground);
+  --color-muted: var(--muted);
+  --color-secondary-foreground: var(--secondary-foreground);
+  --color-secondary: var(--secondary);
+  --color-primary-foreground: var(--primary-foreground);
+  --color-primary: var(--primary);
+  --color-popover-foreground: var(--popover-foreground);
+  --color-popover: var(--popover);
+  --color-card-foreground: var(--card-foreground);
+  --color-card: var(--card);
+  --radius-sm: calc(var(--radius) * 0.6);
+  --radius-md: calc(var(--radius) * 0.8);
+  --radius-lg: var(--radius);
+  --radius-xl: calc(var(--radius) * 1.4);
+  --radius-2xl: calc(var(--radius) * 1.8);
+  --radius-3xl: calc(var(--radius) * 2.2);
+  --radius-4xl: calc(var(--radius) * 2.6);
 }
 
-@media (prefers-color-scheme: dark) {
-  :root {
-    --background: #0a0a0a;
-    --foreground: #ededed;
+/* shadcn variables mapped onto the product tokens so ui/* primitives match. */
+:root,
+.dark {
+  color-scheme: dark;
+  --background: #0b0b0c;
+  --foreground: #f6f7f8;
+  --card: #18191a;
+  --card-foreground: #f6f7f8;
+  --popover: #18191a;
+  --popover-foreground: #f6f7f8;
+  --primary: #b7e44b;
+  --primary-foreground: #111213;
+  --secondary: #232526;
+  --secondary-foreground: #f6f7f8;
+  --muted: #232526;
+  --muted-foreground: #9a9d9f;
+  --accent: #1e2021;
+  --accent-foreground: #f6f7f8;
+  --destructive: #f07167;
+  --border: #282a2b;
+  --input: #282a2b;
+  --ring: #b7e44b;
+  --chart-1: #b7e44b;
+  --chart-2: #f6f7f8;
+  --chart-3: #e9b44c;
+  --chart-4: #9a9d9f;
+  --chart-5: #3a3d3f;
+  --radius: 0.625rem;
+  --sidebar: #18191a;
+  --sidebar-foreground: #f6f7f8;
+  --sidebar-primary: #b7e44b;
+  --sidebar-primary-foreground: #111213;
+  --sidebar-accent: #1e2021;
+  --sidebar-accent-foreground: #f6f7f8;
+  --sidebar-border: #282a2b;
+  --sidebar-ring: #b7e44b;
+}
+
+@layer base {
+  * {
+    @apply border-border outline-ring/50;
+  }
+  html {
+    @apply font-sans;
+  }
+  body {
+    @apply bg-canvas text-ink text-sm;
+  }
+  a {
+    @apply text-lime transition-colors hover:text-lime-hi;
+  }
+  :focus-visible {
+    outline: 2px solid var(--color-lime);
+    outline-offset: 2px;
+  }
+  input,
+  button,
+  select,
+  textarea {
+    font: inherit;
   }
 }
 
-body {
-  background: var(--background);
-  color: var(--foreground);
-  font-family: Arial, Helvetica, sans-serif;
+/* ------------------------------------------------------------------
+   Prototype keyframes
+   ------------------------------------------------------------------ */
+@keyframes phIn { from { opacity: 0; transform: translateY(6px) } to { opacity: 1; transform: none } }
+@keyframes phFadeIn { from { opacity: 0 } to { opacity: 1 } }
+@keyframes phGrowX { from { transform: scaleX(0) } to { transform: scaleX(1) } }
+@keyframes phGrowY { from { transform: scaleY(0) } to { transform: scaleY(1) } }
+@keyframes phDraw { from { stroke-dashoffset: 1 } to { stroke-dashoffset: 0 } }
+@keyframes phSweep { 0% { transform: translateX(-120%) skewX(-18deg) } 60%, 100% { transform: translateX(320%) skewX(-18deg) } }
+@keyframes phGlow { 0%, 100% { box-shadow: 0 0 0 0 rgba(183,228,75,0) } 50% { box-shadow: 0 0 28px 2px rgba(183,228,75,.28) } }
+@keyframes phBeacon { 0% { transform: scale(.6); opacity: .7 } 100% { transform: scale(2.6); opacity: 0 } }
+@keyframes phSpin { to { transform: rotate(360deg) } }
+@keyframes phPulse { 0%, 100% { opacity: .5 } 50% { opacity: 1 } }
+@keyframes phFlare { 0% { transform: scale(.2); opacity: .6 } 100% { transform: scale(22); opacity: 1 } }
+@keyframes phArrive { 0% { opacity: 1 } 100% { opacity: 0 } }
+@keyframes lampFlicker { 0% { opacity: 0 } 8% { opacity: .9 } 14% { opacity: .15 } 22% { opacity: 1 } 34% { opacity: .35 } 46%, 100% { opacity: 1 } }
+@keyframes cordSway { 0%, 100% { transform: rotate(1.5deg) } 50% { transform: rotate(-1.5deg) } }
+
+@utility anim-in { animation: phIn 420ms cubic-bezier(.2,.8,.2,1) both; }
+@utility anim-fade { animation: phFadeIn 400ms ease both; }
+@utility anim-grow-x { transform-origin: 0 50%; animation: phGrowX 800ms cubic-bezier(.2,.8,.2,1) both; }
+@utility anim-grow-y { transform-origin: 50% 100%; animation: phGrowY 700ms cubic-bezier(.2,.8,.2,1) both; }
+@utility anim-pulse-soft { animation: phPulse 1.2s ease-in-out infinite; }
+@utility anim-spin-fast { animation: phSpin 700ms linear infinite; }
+
+/* Placeholder for images we're not permitted to show (striped box). */
+@utility img-placeholder {
+  background: repeating-linear-gradient(135deg, #1e2021 0 6px, #232526 6px 12px);
+}
+
+/* Honour reduced motion: nonessential animation and transitions off, content stays visible. */
+@media (prefers-reduced-motion: reduce) {
+  *,
+  *::before,
+  *::after {
+    animation-duration: 1ms !important;
+    animation-delay: 0ms !important;
+    animation-iteration-count: 1 !important;
+    transition-duration: 1ms !important;
+  }
 }

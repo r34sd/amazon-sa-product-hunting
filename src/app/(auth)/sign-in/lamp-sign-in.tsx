@@ -22,7 +22,20 @@ export function LampSignIn() {
   const [flare, setFlare] = useState(false);
   const timers = useRef<ReturnType<typeof setTimeout>[]>([]);
 
-  useEffect(() => () => timers.current.forEach(clearTimeout), []);
+  // Next keeps visited pages mounted but hidden (React <Activity>) and shows the same
+  // instance again on return. Effect cleanups run when the page is hidden, so reset the
+  // transition here: after signing out, the screen starts dark with the cord ready.
+  useEffect(() => {
+    const pending = timers.current;
+    return () => {
+      pending.forEach(clearTimeout);
+      pending.length = 0;
+      setLampOn(false);
+      setPulling(false);
+      setSigningIn(false);
+      setFlare(false);
+    };
+  }, []);
   const later = (fn: () => void, ms: number) => timers.current.push(setTimeout(fn, ms));
 
   const pullCord = () => {

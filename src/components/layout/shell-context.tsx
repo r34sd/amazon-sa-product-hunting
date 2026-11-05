@@ -63,7 +63,18 @@ export function ShellProvider({ children }: { children: React.ReactNode }) {
   const signOutTimer = useRef<ReturnType<typeof setTimeout> | undefined>(undefined);
   const toggleCollapsed = useCallback(() => writeCollapsed(!getSnapshot()), []);
 
-  useEffect(() => () => clearTimeout(signOutTimer.current), []);
+  // The app shell is kept mounted but hidden after leaving it (React <Activity>), so
+  // reset the sign-out transition when hidden: otherwise the blur overlay would cover
+  // the app on the next sign-in and the leftover timer would block signing out again.
+  useEffect(() => {
+    const timer = signOutTimer;
+    return () => {
+      clearTimeout(timer.current);
+      timer.current = undefined;
+      setSigningOut(false);
+      setDrawerOpen(false);
+    };
+  }, []);
 
   const signOut = useCallback(() => {
     if (signOutTimer.current) return;

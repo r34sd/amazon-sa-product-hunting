@@ -1,7 +1,12 @@
-import type { ResearchProduct, WorkspaceData } from "@/lib/research-types";
+import type { WorkspaceData } from "@/lib/research-types";
+import { collections, itemTypes, items } from "@/lib/mock-data";
 
 /**
  * FICTIONAL DEMO WORKSPACE, not real marketplace or supplier data.
+ *
+ * Products (items), categories (item types), collections and the demo user come from
+ * the single source of truth, src/lib/mock-data.ts. This file only adds what that file
+ * doesn't hold: supplier quotes, profit scenarios and the fixed "as of" date.
  *
  * Follows context/features/seed-spec.md: 12 invented products across 5 categories,
  * status mix 3 NEW / 4 RESEARCHING / 3 SHORTLISTED / 2 REJECTED, no ASINs, no real
@@ -13,32 +18,20 @@ import type { ResearchProduct, WorkspaceData } from "@/lib/research-types";
  *
  * Replaced by persisted records once the database phase is approved.
  */
-const product = (p: Omit<ResearchProduct, "asin" | "rating" | "reviewCount" | "salesRank" | "brand"> & Partial<ResearchProduct>): ResearchProduct => ({
-  asin: null,
-  brand: null,
-  rating: null,
-  reviewCount: null,
-  salesRank: null,
-  ...p,
-});
+const typeName = new Map(itemTypes.map((t) => [t.id, t.name]));
 
 export const DEMO_DATA: WorkspaceData = {
   asOf: "2026-11-04",
 
-  products: [
-    product({ id: "p-drawer-organizer", title: "Expandable drawer organizer", category: "Home & Kitchen", status: "SHORTLISTED", listPriceSar: 8900, weightGrams: 380, notes: "Fits standard 40–60 cm drawers. Check that the adjustable dividers lock firmly.", savedOn: "2026-09-08", capturedOn: "2026-10-28" }),
-    product({ id: "p-pantry-bins", title: "Stackable pantry bins, set of 4", category: "Home & Kitchen", status: "RESEARCHING", listPriceSar: 11900, weightGrams: 1450, notes: "Bulky for its price; freight may dominate.", savedOn: "2026-09-22", capturedOn: "2026-09-24" }),
-    product({ id: "p-sink-caddy", title: "Silicone sink caddy", category: "Home & Kitchen", status: "NEW", listPriceSar: null, weightGrams: null, notes: "", savedOn: "2026-11-03", capturedOn: null }),
-    product({ id: "p-seat-gap", title: "Car seat gap organizer", category: "Automotive", status: "SHORTLISTED", listPriceSar: 5900, weightGrams: 210, notes: "Light and small; likely a low fulfilment tier.", savedOn: "2026-08-25", capturedOn: "2026-10-27" }),
-    product({ id: "p-detailing-kit", title: "Microfiber detailing kit", category: "Automotive", status: "RESEARCHING", listPriceSar: 7900, weightGrams: 520, notes: "", savedOn: "2026-10-06", capturedOn: "2026-10-20" }),
-    product({ id: "p-trunk-divider", title: "Trunk storage divider", category: "Automotive", status: "REJECTED", listPriceSar: 6900, weightGrams: 1800, notes: "Estimated loss after fees and freight.", savedOn: "2026-08-18", capturedOn: "2026-09-01" }),
-    product({ id: "p-packing-cubes", title: "Packing cube set, 6 pieces", category: "Travel Accessories", status: "SHORTLISTED", listPriceSar: 9900, weightGrams: 640, notes: "Two quotes; the AliExpress one has a 1-unit MOQ for samples.", savedOn: "2026-10-13", capturedOn: "2026-10-30" }),
-    product({ id: "p-luggage-straps", title: "Luggage strap set", category: "Travel Accessories", status: "NEW", listPriceSar: null, weightGrams: null, notes: "", savedOn: "2026-10-29", capturedOn: null }),
-    product({ id: "p-cable-tray", title: "Adjustable desk cable tray", category: "Office Products", status: "RESEARCHING", listPriceSar: 6500, weightGrams: 450, notes: "", savedOn: "2026-10-20", capturedOn: "2026-10-21" }),
-    product({ id: "p-document-sorter", title: "Document sorter", category: "Office Products", status: "REJECTED", listPriceSar: 4500, weightGrams: 700, notes: "Margin too thin after fees.", savedOn: "2026-09-15", capturedOn: "2026-09-16" }),
-    product({ id: "p-bottle-carrier", title: "Reusable water bottle carrier", category: "Sports & Outdoors", status: "RESEARCHING", listPriceSar: 4900, weightGrams: 150, notes: "Needs a supplier quote before a scenario can be built.", savedOn: "2026-10-27", capturedOn: "2026-10-28" }),
-    product({ id: "p-gym-towels", title: "Compact gym towel set", category: "Sports & Outdoors", status: "NEW", listPriceSar: null, weightGrams: null, notes: "", savedOn: "2026-11-02", capturedOn: null }),
-  ],
+  products: items.map(({ typeId, ...item }) => ({
+    ...item,
+    category: typeName.get(typeId) ?? null,
+    asin: null,
+    brand: null,
+    rating: null,
+    reviewCount: null,
+    salesRank: null,
+  })),
 
   quotes: [
     { id: "q-1", productId: "p-drawer-organizer", platform: "Alibaba", supplierLabel: "Demo Supplier A", unitCost: 2800, currency: "SAR", moq: 500, leadDays: 25, quotedOn: "2026-10-24" },
@@ -62,11 +55,5 @@ export const DEMO_DATA: WorkspaceData = {
     { id: "s-8", productId: "p-document-sorter", name: "Base case", sellingPriceSar: 4500, sourcingSar: 1900, shippingSar: 700, marketplaceFeesSar: 1320, otherCostsSar: 400 },
   ],
 
-  collections: [
-    { id: "c-home", name: "Home Organization Opportunities", productIds: ["p-drawer-organizer", "p-pantry-bins", "p-sink-caddy"], archived: false, updatedOn: "2026-11-03" },
-    { id: "c-auto", name: "Automotive Accessories", productIds: ["p-seat-gap", "p-detailing-kit", "p-trunk-divider"], archived: false, updatedOn: "2026-10-27" },
-    { id: "c-travel", name: "Travel Essentials", productIds: ["p-packing-cubes", "p-luggage-straps"], archived: false, updatedOn: "2026-10-30" },
-    { id: "c-watch", name: "High-Margin Watchlist", productIds: ["p-drawer-organizer", "p-seat-gap", "p-packing-cubes", "p-cable-tray"], archived: false, updatedOn: "2026-10-30" },
-    { id: "c-quotes", name: "Supplier Quotes Pending", productIds: ["p-bottle-carrier", "p-sink-caddy", "p-gym-towels"], archived: false, updatedOn: "2026-11-03" },
-  ],
+  collections: collections.map(({ itemIds, ...c }) => ({ ...c, productIds: itemIds })),
 };

@@ -6,12 +6,13 @@
 
 ---
 
-## Current status (as of 2026-11-05 23:35)
+## Current status (as of 2026-11-05 23:50)
 
 - **Stage:** The whole v2 interface runs on **fictional demo data**. Pages are server-rendered, with client components only for interaction. There is **no database and no real sign-in yet**.
-- **Working branch:** `feat/idle-sign-out` (contains all work); pushed to GitHub as `main`.
+- **Working branch:** `feat/mock-data` (contains all work); pushed to GitHub as `main`.
 - **On GitHub** (private: `r34sd/amazon-sa-product-hunting`, branch `main`): **everything**, up to and including this update. Every future step is pushed right after it's committed.
 - **Checks on the latest code:** `tsc`, `npm run lint`, `npm test` (62/62), `npm run build` all pass.
+- **Mock data:** single source of truth is `src/lib/mock-data.ts` (current user, item types = categories, items = products, collections). `src/lib/demo/fixtures.ts` builds the demo workspace from it and adds only quotes, scenarios and the as-of date; `src/lib/demo.ts` reads the user from it.
 - **⚠ Do not deploy.** There is no authentication or per-workspace isolation. Demo data sits in one shared in-memory store, so every visitor would see and change the same records. Deployment is blocked until Phase 4 (and Phase 9) are done and approved.
 
 ### Waiting on the owner
@@ -63,7 +64,13 @@
 
 ## History (newest first)
 
-### 2026-11-05 23:35 · Phase lifecycle tracking added
+### 2026-11-05 23:50 · Single source of truth for mock data (`feat/mock-data`)
+- **Why:** owner: create `src/lib/mock-data.ts` as the single source of mock data for the dashboard UI until the database exists, with items, collections, item types and the current user; keep it simple, data only, no helper methods.
+- **What:** new `src/lib/mock-data.ts` with plain typed data: `currentUser`, `itemTypes` (5 categories), `items` (12 products), `collections` (5). Mapped to this app: items = researched products, item types = categories. The existing demo data was **moved** here rather than duplicated: `demo/fixtures.ts` now builds products and collections from it (adding only supplier quotes, profit scenarios and the as-of date) and `demo.ts` reads the user from it. Data stays fictional (seed spec); the InsightX screenshot informed only the shape, not its numbers (project-overview §9A).
+- **Verified:** a snapshot of the demo workspace, user and workspace taken before the change is deep-equal after it (all three identical), so every screen shows the same data. Product data now exists only in `mock-data.ts`. `tsc`, lint, 62/62 tests, build pass.
+- **Note:** the previous entry's commit is `9d0b19d`.
+
+### 2026-11-05 23:35 · Phase lifecycle tracking added (`9d0b19d`)
 - **Why:** owner: "when next phase start … set as in progress and also set as completed once done".
 - **What:** phase checklist now has a legend, *Started* / *Completed* date columns and a "Current phase" line. Rule: a phase is set to 🔄 In progress (with a "Phase N started" entry) when it begins, kept updated step by step, and set to ✅ Completed (with a "Phase N completed" entry) once finished and verified; committed and pushed each time. Phases 0–3 back-filled as ✅ Completed with their dates (sign-off for 1–3 still assumed). The previous push entry's commit is `3f95409`.
 

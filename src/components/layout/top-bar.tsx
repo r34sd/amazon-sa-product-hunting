@@ -1,10 +1,12 @@
+import Link from "next/link";
+
 import { DEMO_USER, DEMO_WORKSPACE } from "@/lib/demo";
 import { SampleDataBadge } from "@/components/layout/sample-data-badge";
 import { MobileNav } from "@/components/layout/mobile-nav";
 
 /**
- * Sticky header from the v2 prototype. Search and Add product are visible but
- * disabled until product research is built (dashboard-phase-1-spec).
+ * Sticky header from the v2 prototype. "+ Add product" opens Product Research;
+ * search stays disabled until saved records exist to search (not in the zip build either).
  */
 export function TopBar() {
   return (
@@ -17,7 +19,7 @@ export function TopBar() {
           type="search"
           disabled
           placeholder="Search products, ASINs, suppliers…"
-          title="Search is available once product research is built"
+          title="Search is available once research is saved to the database"
           className="h-[38px] w-full cursor-not-allowed rounded-full border border-line bg-panel px-4 text-[13px] text-ink placeholder:text-faint"
         />
       </label>
@@ -27,14 +29,12 @@ export function TopBar() {
         <div className="hidden h-[34px] items-center rounded-full border border-line bg-panel px-3.5 text-[13px] whitespace-nowrap wide:flex">
           {DEMO_WORKSPACE.name}
         </div>
-        <button
-          type="button"
-          disabled
-          title="Adding products is available once product research is built"
-          className="h-[34px] cursor-not-allowed rounded-full bg-paper px-3.5 text-[13px] font-medium whitespace-nowrap text-on-lime opacity-60"
+        <Link
+          href="/research"
+          className="flex h-[34px] items-center rounded-full bg-paper px-3.5 text-[13px] font-medium whitespace-nowrap text-on-lime transition-[filter] hover:text-on-lime hover:brightness-95"
         >
           + Add product
-        </button>
+        </Link>
         <div
           aria-label={`Signed in as ${DEMO_USER.name} (demo)`}
           role="img"

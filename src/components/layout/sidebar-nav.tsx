@@ -1,5 +1,6 @@
 "use client";
 
+import { Suspense } from "react";
 import Link from "next/link";
 import { usePathname } from "next/navigation";
 import { LogOut, PanelLeftClose, PanelLeftOpen, X } from "lucide-react";
@@ -20,9 +21,45 @@ type SidebarContentProps = {
   footerAction?: React.ReactNode;
 };
 
+type NavListProps = { collapsed: boolean; onNavigate?: () => void };
+
+function ActiveNavList(props: NavListProps) {
+  return <NavList {...props} pathname={usePathname()} />;
+}
+
+function NavList({ pathname, collapsed, onNavigate }: NavListProps & { pathname: string | null }) {
+  return (
+    <ul className="flex flex-col gap-0.5">
+      {NAV_ITEMS.map(({ href, label, icon: Icon }) => {
+        const active = pathname !== null && isActive(pathname, href);
+        return (
+          <li key={href}>
+            <Link
+              href={href}
+              onClick={onNavigate}
+              aria-current={active ? "page" : undefined}
+              title={collapsed ? label : undefined}
+              className={cn(
+                "flex h-9 items-center gap-3 rounded-[9px] px-2.5 text-[13px] font-medium whitespace-nowrap transition-colors duration-150",
+                active ? "bg-lime text-on-lime hover:text-on-lime" : "text-dim hover:bg-panel-hover hover:text-ink",
+              )}
+            >
+              <Icon
+                aria-hidden="true"
+                className={cn("size-[18px] flex-none", active ? "text-on-lime" : "text-[#7c8083]")}
+                strokeWidth={1.75}
+              />
+              <span className={cn(collapsed && "sr-only")}>{label}</span>
+            </Link>
+          </li>
+        );
+      })}
+    </ul>
+  );
+}
+
 /** Brand, navigation and user block shared by the desktop sidebar and the mobile drawer. */
 export function SidebarContent({ collapsed = false, onNavigate, headerAction, footerAction }: SidebarContentProps) {
-  const pathname = usePathname();
   const { signOut } = useShell();
 
   return (
@@ -39,34 +76,11 @@ export function SidebarContent({ collapsed = false, onNavigate, headerAction, fo
       </div>
 
       <nav aria-label="Main">
-        <ul className="flex flex-col gap-0.5">
-          {NAV_ITEMS.map(({ href, label, icon: Icon }) => {
-            const active = isActive(pathname, href);
-            return (
-              <li key={href}>
-                <Link
-                  href={href}
-                  onClick={onNavigate}
-                  aria-current={active ? "page" : undefined}
-                  title={collapsed ? label : undefined}
-                  className={cn(
-                    "flex h-9 items-center gap-3 rounded-[9px] px-2.5 text-[13px] font-medium whitespace-nowrap transition-colors duration-150",
-                    active
-                      ? "bg-lime text-on-lime hover:text-on-lime"
-                      : "text-dim hover:bg-panel-hover hover:text-ink",
-                  )}
-                >
-                  <Icon
-                    aria-hidden="true"
-                    className={cn("size-[18px] flex-none", active ? "text-on-lime" : "text-[#7c8083]")}
-                    strokeWidth={1.75}
-                  />
-                  <span className={cn(collapsed && "sr-only")}>{label}</span>
-                </Link>
-              </li>
-            );
-          })}
-        </ul>
+        {/* The active item depends on the URL, which dynamic routes only know at request
+            time (Cache Components). The fallback is the same list without highlighting. */}
+        <Suspense fallback={<NavList pathname={null} collapsed={collapsed} onNavigate={onNavigate} />}>
+          <ActiveNavList collapsed={collapsed} onNavigate={onNavigate} />
+        </Suspense>
       </nav>
 
       <div className="mt-auto flex flex-col gap-0.5">

@@ -1,4 +1,4 @@
-import type { Halalas, IsoDate } from "@/lib/research-types";
+import type { Currency, Halalas, IsoDate } from "@/lib/research-types";
 
 /** "SAR 89.00", "−SAR 4.80". Exact: integer halalas only, no float maths. */
 export function formatSar(h: Halalas): string {
@@ -8,6 +8,22 @@ export function formatSar(h: Halalas): string {
   const riyals = Math.floor(abs / 100).toLocaleString("en-US");
   const rest = String(abs % 100).padStart(2, "0");
   return `${sign}SAR ${riyals}.${rest}`;
+}
+
+/** "USD 11.00" / "SAR 28.00" from integer minor units, in the quoted currency. */
+export function formatMoney(minor: number, currency: Currency): string {
+  return formatSar(minor).replace("SAR", currency);
+}
+
+/**
+ * Parse a user-typed amount ("3.2", "1,250.50") into integer minor units.
+ * Returns null for empty, negative, non-numeric or >2-decimal input; never guesses.
+ */
+export function parseMinorUnits(input: string): number | null {
+  const s = input.trim().replace(/,/g, "");
+  const m = /^(\d{1,9})(?:\.(\d{1,2}))?$/.exec(s);
+  if (!m) return null;
+  return Number(m[1]) * 100 + Number((m[2] ?? "").padEnd(2, "0"));
 }
 
 /** Tenths of a percent (309) → "30.9%". */

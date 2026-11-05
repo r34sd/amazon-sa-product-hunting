@@ -1,9 +1,17 @@
 import type { Metadata } from "next";
 
-import { PlaceholderPage } from "@/components/layout/placeholder-page";
+import { PageHeader } from "@/components/layout/page-header";
+import { CompareView } from "@/components/compare/compare-view";
+import { getNavItem } from "@/lib/navigation";
 
 export const metadata: Metadata = { title: "Compare Products" };
 
 export default function Page() {
-  return <PlaceholderPage href="/compare" />;
+  const nav = getNavItem("/compare");
+  return (
+    <>
+      <PageHeader crumb={nav.crumb} title={nav.title} subtitle={nav.subtitle} />
+      <CompareView />
+    </>
+  );
 }

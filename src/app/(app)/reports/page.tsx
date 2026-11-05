@@ -1,9 +1,17 @@
 import type { Metadata } from "next";
 
-import { PlaceholderPage } from "@/components/layout/placeholder-page";
+import { PageHeader } from "@/components/layout/page-header";
+import { ReportsView } from "@/components/reports/reports-view";
+import { getNavItem } from "@/lib/navigation";
 
 export const metadata: Metadata = { title: "Reports" };
 
 export default function Page() {
-  return <PlaceholderPage href="/reports" />;
+  const nav = getNavItem("/reports");
+  return (
+    <>
+      <PageHeader crumb={nav.crumb} title={nav.title} subtitle={nav.subtitle} />
+      <ReportsView />
+    </>
+  );
 }

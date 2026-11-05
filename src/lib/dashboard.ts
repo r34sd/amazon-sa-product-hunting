@@ -126,7 +126,10 @@ export function buildDashboard(data: WorkspaceData): Dashboard {
 
   /* top researched categories */
   const catMap = new Map<string, number>();
-  for (const p of products) catMap.set(p.category, (catMap.get(p.category) ?? 0) + 1);
+  for (const p of products) {
+    const name = p.category ?? "Uncategorised";
+    catMap.set(name, (catMap.get(name) ?? 0) + 1);
+  }
   const categories = [...catMap.entries()]
     .map(([name, n]) => ({ name, count: n }))
     .sort((a, b) => b.count - a.count || a.name.localeCompare(b.name));

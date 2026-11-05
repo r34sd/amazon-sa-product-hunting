@@ -2,7 +2,7 @@
 
 # Current feature and delivery status
 
-**How this file is kept:** updated after every step (owner request, 2026-11-05). *Current status* is a snapshot that is rewritten each time. *History* is append-only, newest first: one entry per step, with date, time, branch, commit, what changed, why, how it was verified, and anything left open. Commit IDs are those after the 2026-11-05 history clean-up.
+**How this file is kept:** updated after every step (owner request, 2026-11-05). *Current status* is a snapshot that is rewritten each time. *History* is append-only, newest first: one entry per step, with date, time, branch, commit, what changed, why, how it was verified, and anything left open. Commit IDs are those after the 2026-11-05 history clean-up. A commit can't contain its own ID, so an entry for a docs-only commit gets its ID at the next update.
 
 ---
 
@@ -56,7 +56,7 @@
 
 ## History (newest first)
 
-### 2026-11-05 23:10 · Progress tracking restructured
+### 2026-11-05 23:10 · Progress tracking restructured (`be17170`)
 - **Why:** owner asked for this file to be updated at every step, with a history.
 - **What:** split into *Current status* (snapshot), *Phase checklist* and append-only *History*. Back-filled the steps that hadn't been recorded (hydration fix, sign-out lamp reset, single-fade lamp, arrival delay, 1 s pause, GitHub push, history clean-up) and the honest compliance gaps from the CLAUDE.md review.
 - **Branch:** `feat/idle-sign-out`.

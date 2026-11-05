@@ -1,36 +1,34 @@
-This is a [Next.js](https://nextjs.org) project bootstrapped with [`create-next-app`](https://nextjs.org/docs/app/api-reference/cli/create-next-app).
+# Amazon.sa Product Hunting AI App — Complete Project Documentation Kit
 
-## Getting Started
+**Assembled 5 November 2026.** This bundle combines the latest master PRD, prior project discussions reflected in specifications, approved v2 visual prototype, design references, technical architecture, database and seed plans, security, testing, operations and step-by-step implementation guidance.
 
-First, run the development server:
+**Not a runnable app:** It does not contain an implemented Next.js product, working Neon database, deployed URL, or live marketplace integration. It is a comprehensive starting specification package.
+
+**Start with:** `MASTER-PRD.md`, `BUILD-THIS-STEP-BY-STEP.md`, `context/production/START-HERE.md`, then open `context/references/Product Hunting App v2.dc.html`.
+
+**Final stack:** Next.js + TypeScript + Tailwind + shadcn/ui + Motion + Recharts + Prisma 7 + Neon PostgreSQL + Auth.js/NextAuth. Older Supabase references in preserved historical materials are superseded.
+
+**Design:** v2 HTML is the visual reference; it may require local assets/scripts to preview exactly.
+
+**Privacy:** Never commit secrets; use local `.env` and only safe placeholder examples. Do not publish without approval.
+
+## Run locally
+
+Requires Node.js 20+ (developed on Node 24) and npm.
 
 ```bash
-npm run dev
-# or
-yarn dev
-# or
-pnpm dev
-# or
-bun dev
+npm install
+npm run dev        # http://localhost:3000
 ```
 
-Open [http://localhost:3000](http://localhost:3000) with your browser to see the result.
+Checks:
 
-You can start editing the page by modifying `app/page.tsx`. The page auto-updates as you edit the file.
+```bash
+npx tsc --noEmit   # type check
+npm run lint       # ESLint (prototype reference files are ignored)
+npm run build      # production build
+```
 
-This project uses [`next/font`](https://nextjs.org/docs/app/building-your-application/optimizing/fonts) to automatically optimize and load [Geist](https://vercel.com/font), a new font family for Vercel.
+No database, authentication provider or external API is configured yet. Copy `.env.example` to `.env.local` only when a later phase needs it, and never commit real secrets.
 
-## Learn More
-
-To learn more about Next.js, take a look at the following resources:
-
-- [Next.js Documentation](https://nextjs.org/docs) - learn about Next.js features and API.
-- [Learn Next.js](https://nextjs.org/learn) - an interactive Next.js tutorial.
-
-You can check out [the Next.js GitHub repository](https://github.com/vercel/next.js) - your feedback and contributions are welcome!
-
-## Deploy on Vercel
-
-The easiest way to deploy your Next.js app is to use the [Vercel Platform](https://vercel.com/new?utm_medium=default-template&filter=next.js&utm_source=create-next-app&utm_campaign=create-next-app-readme) from the creators of Next.js.
-
-Check out our [Next.js deployment documentation](https://nextjs.org/docs/app/building-your-application/deploying) for more details.
+Current progress lives in `context/current-feature.md`. The Phase 0 audit is in `context/production/phase-0-audit.md`.

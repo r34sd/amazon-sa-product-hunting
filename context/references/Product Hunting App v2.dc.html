@@ -1,0 +1,1151 @@
+<!DOCTYPE html>
+<html>
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<script src="./support.js"></script>
+</head>
+<body>
+<x-dc>
+<helmet>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Geist:wght@400;500;600&family=Geist+Mono:wght@400;500&display=swap" rel="stylesheet">
+<script src="https://unpkg.com/lucide@0.460.0/dist/umd/lucide.min.js"></script>
+<style>
+@keyframes phIn{from{opacity:0;transform:translateY(6px)}to{opacity:1;transform:none}}
+@keyframes lampFlicker{0%{opacity:0}8%{opacity:.9}14%{opacity:.15}22%{opacity:1}34%{opacity:.35}46%,100%{opacity:1}}
+@keyframes cordSway{0%,100%{transform:rotate(1.5deg)}50%{transform:rotate(-1.5deg)}}
+@keyframes phGrowX{from{transform:scaleX(0)}to{transform:scaleX(1)}}
+@keyframes phGrowY{from{transform:scaleY(0)}to{transform:scaleY(1)}}
+@keyframes phDraw{from{stroke-dashoffset:1}to{stroke-dashoffset:0}}
+@keyframes phFadeIn{from{opacity:0}to{opacity:1}}
+@keyframes phSweep{0%{transform:translateX(-120%) skewX(-18deg)}60%,100%{transform:translateX(320%) skewX(-18deg)}}
+@keyframes phGlow{0%,100%{box-shadow:0 0 0 0 rgba(183,228,75,0)}50%{box-shadow:0 0 28px 2px rgba(183,228,75,.28)}}
+@keyframes phBeacon{0%{transform:scale(.6);opacity:.7}100%{transform:scale(2.6);opacity:0}}
+@keyframes phSpin{to{transform:rotate(360deg)}}
+@keyframes phFlare{0%{transform:scale(.2);opacity:.6}100%{transform:scale(22);opacity:1}}
+@keyframes phArrive{0%{opacity:1}100%{opacity:0}}
+@keyframes phPulse{0%,100%{opacity:.5}50%{opacity:1}}
+body{margin:0;background:#0B0B0C;color:#F6F7F8;font-family:'Geist',system-ui,sans-serif;-webkit-font-smoothing:antialiased}
+a{color:#B7E44B;text-decoration:none}a:hover{color:#d3f27f}
+input,button,select{font-family:inherit}
+input:focus-visible,button:focus-visible{outline:2px solid #B7E44B;outline-offset:2px}
+@media (prefers-reduced-motion:reduce){*{transition:none!important}}
+</style>
+</helmet>
+
+<div style="min-height:100vh;background:#0B0B0C;color:#F6F7F8;font-size:14px">
+
+<sc-if value="{{ isSignin }}" hint-placeholder-val="{{ true }}">
+  <div style="position:relative;min-height:100vh;overflow:hidden;background:#0B0B0C;display:flex;flex-direction:column;align-items:center">
+    <div style="position:absolute;inset:0;background:radial-gradient(ellipse 60% 70% at 50% 18%,#1c2410 0,#111410 35%,#0B0B0C 70%);opacity:{{ roomOpacity }};transition:opacity 700ms ease;pointer-events:none"></div>
+    <div style="position:relative;width:100%;height:260px;flex:none;z-index:2">
+      <div style="position:absolute;top:0;left:50%;width:2px;height:120px;margin-left:-1px;background:#3a3d3f"></div>
+      <div style="position:absolute;top:116px;left:50%;width:22px;height:10px;margin-left:-11px;border-radius:3px;background:#2b2d2f"></div>
+      <div style="position:absolute;top:124px;left:50%;width:200px;height:84px;margin-left:-100px;clip-path:polygon(28% 0,72% 0,100% 100%,0 100%);background:{{ shadeBg }};transition:background 500ms ease"></div>
+      <div style="position:absolute;top:198px;left:50%;width:150px;height:20px;margin-left:-75px;border-radius:50%;background:{{ bulbBg }};box-shadow:{{ bulbShadow }};transition:background 300ms ease,box-shadow 500ms ease"></div>
+      <sc-if value="{{ lampOn }}" hint-placeholder-val="{{ false }}">
+        <div style="position:absolute;top:206px;left:50%;width:min(980px,140vw);height:720px;transform:translateX(-50%);clip-path:polygon(43% 0,57% 0,100% 100%,0 100%);background:linear-gradient(to bottom,rgba(214,245,140,.34),rgba(183,228,75,.08) 55%,rgba(183,228,75,0) 85%);pointer-events:none;animation:lampFlicker 900ms ease-out both"></div>
+      </sc-if>
+      <button onClick="{{ pullCord }}" aria-label="{{ cordLabel }}" aria-pressed="{{ lampOn }}" style="position:absolute;top:168px;left:calc(50% + 70px);width:44px;margin-left:-22px;height:{{ cordBoxH }};padding:0;border:none;background:transparent;cursor:grab;display:flex;flex-direction:column;align-items:center;transition:height 200ms cubic-bezier(.3,1.6,.5,1);transform-origin:50% 0;animation:cordSway 3.2s ease-in-out infinite">
+        <span style="flex:1;width:1.5px;background:#7c8083"></span>
+        <span style="flex:none;width:14px;height:20px;border-radius:7px 7px 9px 9px;background:{{ knobBg }};box-shadow:{{ knobShadow }};transition:background 300ms ease,box-shadow 300ms ease"></span>
+      </button>
+    </div>
+    <div style="position:relative;z-index:2;font-family:'Geist Mono',monospace;font-size:12px;letter-spacing:0.04em;color:{{ hintFg }};margin-top:8px;height:18px;transition:color 400ms ease">{{ lampHint }}</div>
+    <div style="position:relative;z-index:2;width:100%;max-width:380px;padding:28px 24px 48px;box-sizing:border-box;opacity:{{ cardOpacity }};transform:{{ cardTx }};filter:{{ cardFilter }};pointer-events:{{ cardPE }};transition:opacity 700ms ease 150ms,transform 700ms cubic-bezier(.2,.8,.2,1) 150ms,filter 700ms ease 150ms" aria-hidden="{{ cardHidden }}">
+      <div style="background:rgba(24,25,26,.92);border:1px solid {{ cardBorder }};border-radius:18px;padding:28px;display:flex;flex-direction:column;gap:16px;box-shadow:{{ cardShadow }};transition:border-color 600ms ease,box-shadow 600ms ease">
+        <div style="display:flex;flex-direction:column;gap:6px">
+          <h1 style="margin:0;font-size:22px;font-weight:600;letter-spacing:-0.01em">Welcome back</h1>
+          <p style="margin:0;color:#9A9D9F;line-height:1.5">Sign in to your private research workspace.</p>
+        </div>
+        <label style="display:flex;flex-direction:column;gap:6px;color:#9A9D9F;font-size:12px">Email
+          <input type="email" value="owner@example.com" readonly tabindex="{{ cardTab }}" style="height:42px;background:#0B0B0C;border:1px solid #282A2B;border-radius:10px;color:#F6F7F8;padding:0 12px;font-size:14px">
+        </label>
+        <label style="display:flex;flex-direction:column;gap:6px;color:#9A9D9F;font-size:12px">Password
+          <input type="password" value="password" readonly tabindex="{{ cardTab }}" style="height:42px;background:#0B0B0C;border:1px solid #282A2B;border-radius:10px;color:#F6F7F8;padding:0 12px;font-size:14px">
+        </label>
+        <button onClick="{{ signIn }}" tabindex="{{ cardTab }}" aria-busy="{{ signingIn }}" style="display:flex;align-items:center;justify-content:center;gap:10px;height:44px;border:none;border-radius:10px;background:#B7E44B;color:#111213;font-weight:600;font-size:14px;cursor:pointer;transition:filter 150ms ease" style-hover="filter:brightness(1.08)"><sc-if value="{{ signingIn }}" hint-placeholder-val="{{ false }}"><span style="width:14px;height:14px;border-radius:50%;border:2px solid rgba(17,18,19,.25);border-top-color:#111213;animation:phSpin 700ms linear infinite"></span></sc-if>{{ signInLabel }}</button>
+        <div style="display:flex;justify-content:space-between;font-size:13px">
+          <a href="#" tabindex="{{ cardTab }}">Forgot password?</a>
+          <a href="#" tabindex="{{ cardTab }}" onClick="{{ goOnboarding }}">Create account</a>
+        </div>
+      </div>
+      <p style="margin:16px 0 0;color:#6c7072;font-size:12px;text-align:center">Secured with Supabase Auth · workspace data isolated by RLS</p>
+    </div>
+    <sc-if value="{{ flare }}" hint-placeholder-val="{{ false }}">
+      <div aria-hidden="true" style="position:fixed;left:50%;top:216px;width:160px;height:160px;margin:-80px 0 0 -80px;border-radius:50%;background:radial-gradient(circle,#F4FFD6 0,#B7E44B 35%,#0B0B0C 72%);z-index:80;pointer-events:none;animation:phFlare 900ms cubic-bezier(.7,0,.3,1) both"></div>
+    </sc-if>
+  </div>
+</sc-if>
+
+<sc-if value="{{ isOnboarding }}" hint-placeholder-val="{{ false }}">
+  <div style="min-height:100vh;display:grid;place-items:center;padding:24px">
+    <div style="width:100%;max-width:520px;display:flex;flex-direction:column;gap:28px">
+      <div style="display:flex;align-items:center">
+        <sc-for list="{{ ob }}" as="s" hint-placeholder-count="3">
+          <div style="display:flex;align-items:center;gap:10px;flex:1">
+            <div style="flex:none;width:28px;height:28px;border-radius:50%;background:{{ s.bg }};color:{{ s.fg }};display:grid;place-items:center;font-size:12px;font-weight:600;transition:background 250ms ease">{{ s.n }}</div>
+            <span style="font-size:13px;color:#C9CDD0;white-space:nowrap">{{ s.label }}</span>
+            <sc-if value="{{ s.showLine }}" hint-placeholder-val="{{ true }}"><div style="flex:1;height:2px;margin:0 10px;background:{{ s.lineBg }};border-radius:2px"></div></sc-if>
+          </div>
+        </sc-for>
+      </div>
+      <div style="background:#18191A;border:1px solid #282A2B;border-radius:18px;padding:32px;display:flex;flex-direction:column;gap:18px;animation:phIn 300ms ease both">
+        <sc-if value="{{ ob0 }}" hint-placeholder-val="{{ true }}">
+          <h1 style="margin:0;font-size:24px;font-weight:600;letter-spacing:-0.02em">Create your account</h1>
+          <p style="margin:0;color:#9A9D9F;line-height:1.5">Your research stays private to your workspace.</p>
+          <label style="display:flex;flex-direction:column;gap:6px;color:#9A9D9F;font-size:12px">Email<input type="email" placeholder="you@company.sa" style="height:42px;background:#0B0B0C;border:1px solid #282A2B;border-radius:10px;color:#F6F7F8;padding:0 12px;font-size:14px"></label>
+          <label style="display:flex;flex-direction:column;gap:6px;color:#9A9D9F;font-size:12px">Password<input type="password" placeholder="At least 12 characters" style="height:42px;background:#0B0B0C;border:1px solid #282A2B;border-radius:10px;color:#F6F7F8;padding:0 12px;font-size:14px"></label>
+        </sc-if>
+        <sc-if value="{{ ob1 }}" hint-placeholder-val="{{ false }}">
+          <h1 style="margin:0;font-size:24px;font-weight:600;letter-spacing:-0.02em">Name your workspace</h1>
+          <p style="margin:0;color:#9A9D9F;line-height:1.5">A workspace keeps products, collections and quotes separate from other teams.</p>
+          <label style="display:flex;flex-direction:column;gap:6px;color:#9A9D9F;font-size:12px">Workspace name<input value="Riyadh Research" readonly style="height:42px;background:#0B0B0C;border:1px solid #282A2B;border-radius:10px;color:#F6F7F8;padding:0 12px;font-size:14px"></label>
+          <div style="display:grid;grid-template-columns:1fr 1fr;gap:12px">
+            <div style="border:1px solid #B7E44B;border-radius:12px;padding:14px;display:flex;flex-direction:column;gap:4px"><span style="font-weight:500">amazon.sa</span><span style="color:#9A9D9F;font-size:12px">Marketplace · SAR</span></div>
+            <div style="border:1px solid #282A2B;border-radius:12px;padding:14px;display:flex;flex-direction:column;gap:4px;color:#6c7072"><span style="font-weight:500">More marketplaces</span><span style="font-size:12px">Later</span></div>
+          </div>
+        </sc-if>
+        <sc-if value="{{ ob2 }}" hint-placeholder-val="{{ false }}">
+          <h1 style="margin:0;font-size:24px;font-weight:600;letter-spacing:-0.02em">Save your first product</h1>
+          <p style="margin:0;color:#9A9D9F;line-height:1.5">Paste an amazon.sa URL or ASIN. You can skip this and start from the dashboard.</p>
+          <input value="{{ input }}" onChange="{{ onInput }}" placeholder="amazon.sa/dp/B0C1XK7Q2M" style="height:42px;background:#0B0B0C;border:1px solid #282A2B;border-radius:10px;color:#F6F7F8;padding:0 12px;font-size:14px;font-family:'Geist Mono',monospace">
+        </sc-if>
+        <div style="display:flex;justify-content:space-between;gap:12px;padding-top:6px">
+          <button onClick="{{ obBack }}" style="height:42px;padding:0 18px;border-radius:10px;border:1px solid #282A2B;background:transparent;color:#C9CDD0;cursor:pointer">{{ obBackLabel }}</button>
+          <button onClick="{{ obNext }}" style="height:42px;padding:0 22px;border:none;border-radius:10px;background:#B7E44B;color:#111213;font-weight:600;cursor:pointer">{{ obNextLabel }}</button>
+        </div>
+      </div>
+    </div>
+  </div>
+</sc-if>
+
+<sc-if value="{{ isApp }}" hint-placeholder-val="{{ false }}">
+<sc-if value="{{ arriving }}" hint-placeholder-val="{{ false }}"><div aria-hidden="true" style="position:fixed;inset:0;z-index:80;pointer-events:none;background:radial-gradient(circle at 50% 216px,#B7E44B 0,#0B0B0C 60%);animation:phArrive 800ms ease both"></div></sc-if>
+<div style="display:grid;grid-template-columns:{{ shellCols }};min-height:100vh">
+  <sc-if value="{{ drawerOpen }}" hint-placeholder-val="{{ false }}">
+    <div onClick="{{ closeDrawer }}" style="position:fixed;inset:0;background:rgba(0,0,0,.6);z-index:40"></div>
+  </sc-if>
+  <sc-if value="{{ showSide }}" hint-placeholder-val="{{ true }}">
+  <aside style="width:{{ sideW }};background:#18191A;border-right:1px solid #282A2B;display:flex;flex-direction:column;gap:20px;padding:18px 12px;position:{{ sidePos }};left:0;top:0;z-index:50;height:100vh;box-sizing:border-box;transition:width 220ms ease;overflow:hidden">
+    <div style="display:flex;align-items:center;gap:10px;padding:0 6px">
+      <div style="flex:none;width:28px;height:28px;border-radius:8px;background:#B7E44B;color:#111213;display:grid;place-items:center;font-weight:600;font-size:13px">PH</div>
+      <sc-if value="{{ sideOpen }}" hint-placeholder-val="{{ true }}"><div style="font-weight:600;white-space:nowrap">Product Hunting</div></sc-if>
+    </div>
+    <nav style="display:flex;flex-direction:column;gap:2px">
+      <sc-for list="{{ nav }}" as="n" hint-placeholder-count="10">
+        <button onClick="{{ n.onClick }}" title="{{ n.label }}" style="display:flex;align-items:center;gap:12px;height:36px;padding:0 10px;border:none;border-radius:9px;background:{{ n.bg }};color:{{ n.fg }};font-size:13px;font-weight:500;cursor:pointer;text-align:left;white-space:nowrap;transition:background 150ms ease" style-hover="color:#F6F7F8">
+          <span style="display:grid;place-items:center;width:18px;height:18px;flex:none;color:{{ n.numFg }}">{{ n.icon }}</span>
+          <sc-if value="{{ sideOpen }}" hint-placeholder-val="{{ true }}"><span>{{ n.label }}</span></sc-if>
+        </button>
+      </sc-for>
+    </nav>
+    <div style="margin-top:auto;display:flex;flex-direction:column;gap:2px">
+      <button onClick="{{ toggleSide }}" aria-label="{{ sideToggleLabel }}" title="{{ sideToggleLabel }}" style="display:flex;align-items:center;height:34px;border:none;border-radius:9px;background:transparent;color:#9A9D9F;cursor:pointer;padding:0 10px;transition:color 150ms ease" style-hover="color:#B7E44B">{{ sideToggleIcon }}</button>
+      <div style="height:1px;background:#282A2B;margin:6px 4px"></div>
+      <div style="display:flex;align-items:center;gap:10px;padding:8px 6px;border-radius:12px;background:{{ profileBg }};border:1px solid {{ profileBorder }}">
+        <div style="flex:none;width:32px;height:32px;border-radius:50%;background:#B7E44B;color:#111213;display:grid;place-items:center;font-size:12px;font-weight:600">MA</div>
+        <sc-if value="{{ sideOpen }}" hint-placeholder-val="{{ true }}">
+          <div style="flex:1;min-width:0;display:flex;flex-direction:column;gap:1px;white-space:nowrap">
+            <span style="font-size:13px;font-weight:500;overflow:hidden;text-overflow:ellipsis">Workspace owner</span>
+            <span style="font-size:11px;color:#9A9D9F;overflow:hidden;text-overflow:ellipsis">owner@example.com</span>
+          </div>
+          <button onClick="{{ goSignin }}" aria-label="Sign out" title="Sign out" style="flex:none;width:32px;height:32px;border-radius:9px;border:1px solid #282A2B;background:transparent;color:#9A9D9F;display:grid;place-items:center;cursor:pointer;transition:color 150ms ease,border-color 150ms ease,background 150ms ease" style-hover="color:#F07167;border-color:#4a2a27;background:rgba(240,113,103,.08)">{{ iconLogout }}</button>
+        </sc-if>
+      </div>
+      <sc-if value="{{ sideCollapsed }}" hint-placeholder-val="{{ false }}">
+        <button onClick="{{ goSignin }}" aria-label="Sign out" title="Sign out" style="display:grid;place-items:center;height:34px;border:none;border-radius:9px;background:transparent;color:#9A9D9F;cursor:pointer;transition:color 150ms ease" style-hover="color:#F07167">{{ iconLogout }}</button>
+      </sc-if>
+    </div>
+  </aside>
+  </sc-if>
+
+  <main style="min-width:0;display:flex;flex-direction:column">
+    <header style="display:flex;align-items:center;gap:12px;padding:14px 28px;border-bottom:1px solid #1d1f20;flex-wrap:wrap;position:sticky;top:0;z-index:30;background:rgba(11,11,12,.85);backdrop-filter:blur(10px)">
+      <sc-if value="{{ narrow }}" hint-placeholder-val="{{ false }}">
+        <button onClick="{{ openDrawer }}" aria-label="Open navigation" style="width:38px;height:38px;border-radius:10px;border:1px solid #282A2B;background:#18191A;color:#F6F7F8;display:grid;place-items:center;cursor:pointer">{{ iconMenu }}</button>
+      </sc-if>
+      <input placeholder="Search products, ASINs, suppliers…" style="flex:1;min-width:180px;max-width:420px;height:38px;background:#18191A;border:1px solid #282A2B;border-radius:999px;color:#F6F7F8;padding:0 16px;font-size:13px">
+      <div style="margin-left:auto;display:flex;align-items:center;gap:8px;flex-wrap:nowrap;justify-content:flex-end">
+        <span style="display:inline-flex;align-items:center;height:30px;padding:0 12px;border-radius:999px;border:1px solid #3a2f17;color:#E9B44C;font-size:12px;white-space:nowrap" title="Sample data · no marketplace API connected">Sample data</span>
+        <sc-if value="{{ wide }}" hint-placeholder-val="{{ true }}"><div style="height:34px;padding:0 14px;border-radius:999px;background:#18191A;border:1px solid #282A2B;display:flex;align-items:center;font-size:13px;white-space:nowrap">Riyadh Research</div></sc-if>
+        <button onClick="{{ goResearch }}" style="height:34px;padding:0 14px;border:none;border-radius:999px;background:#F8F9FA;color:#111213;font-weight:500;font-size:13px;cursor:pointer;white-space:nowrap">+ Add product</button>
+        <div style="width:34px;height:34px;border-radius:50%;background:#282A2B;display:grid;place-items:center;font-size:12px;font-weight:500;flex:none">MA</div>
+      </div>
+    </header>
+
+    <div style="padding:28px;display:flex;flex-direction:column;gap:20px;max-width:1400px;width:100%;box-sizing:border-box">
+
+      <sc-if value="{{ toast }}" hint-placeholder-val="{{ false }}">
+        <div role="status" style="background:#1c2412;border:1px solid #3d4e1c;color:#d3f27f;border-radius:12px;padding:12px 16px;font-size:13px">{{ toast }}</div>
+      </sc-if>
+
+      <div style="display:flex;align-items:flex-end;justify-content:space-between;gap:16px;flex-wrap:wrap">
+        <div style="display:flex;flex-direction:column;gap:4px">
+          <div style="font-family:'Geist Mono',monospace;font-size:11px;color:#9A9D9F;letter-spacing:0.06em;text-transform:uppercase">{{ crumb }}</div>
+          <h1 style="margin:0;font-size:30px;font-weight:600;letter-spacing:-0.03em">{{ title }}</h1>
+        </div>
+        <p style="margin:0;color:#9A9D9F;max-width:460px;line-height:1.5;text-wrap:pretty">{{ subtitle }}</p>
+      </div>
+
+      <sc-if value="{{ showSkeleton }}" hint-placeholder-val="{{ false }}">
+        <div aria-busy="true" aria-label="Loading" style="display:flex;flex-direction:column;gap:16px">
+          <div style="display:grid;grid-template-columns:repeat(auto-fit,minmax(180px,1fr));gap:16px">
+            <div style="height:110px;border-radius:14px;background:#18191A;border:1px solid #282A2B;animation:phPulse 1.2s ease-in-out infinite"></div>
+            <div style="height:110px;border-radius:14px;background:#18191A;border:1px solid #282A2B;animation:phPulse 1.2s ease-in-out infinite"></div>
+            <div style="height:110px;border-radius:14px;background:#18191A;border:1px solid #282A2B;animation:phPulse 1.2s ease-in-out infinite"></div>
+          </div>
+          <div style="height:280px;border-radius:14px;background:#18191A;border:1px solid #282A2B;animation:phPulse 1.2s ease-in-out infinite"></div>
+        </div>
+      </sc-if>
+      <sc-if value="{{ stateBlock }}" hint-placeholder-val="{{ false }}">
+        <div role="{{ stateBlock.role }}" style="background:#18191A;border:1px solid {{ stateBlock.border }};border-radius:16px;padding:48px 24px;display:flex;flex-direction:column;align-items:center;gap:14px;text-align:center">
+          <div style="width:52px;height:52px;border-radius:14px;background:{{ stateBlock.iconBg }};color:{{ stateBlock.iconFg }};display:grid;place-items:center">{{ stateBlock.icon }}</div>
+          <div style="font-size:18px;font-weight:600">{{ stateBlock.title }}</div>
+          <div style="color:#9A9D9F;max-width:440px;line-height:1.55;text-wrap:pretty">{{ stateBlock.body }}</div>
+          <button onClick="{{ stateBlock.onClick }}" style="height:38px;padding:0 18px;border:none;border-radius:10px;background:#F8F9FA;color:#111213;font-weight:500;cursor:pointer">{{ stateBlock.action }}</button>
+        </div>
+      </sc-if>
+
+      <!-- DASHBOARD -->
+      <sc-if value="{{ isDashboard }}" hint-placeholder-val="{{ false }}">
+        <div style="display:grid;grid-template-columns:repeat(auto-fit,minmax(150px,1fr));gap:16px">
+          <sc-for list="{{ metrics }}" as="m" hint-placeholder-count="4">
+            <div onClick="{{ m.onClick }}" onKeyDown="{{ m.onKey }}" role="button" tabindex="0" aria-label="{{ m.aria }}" style="cursor:pointer;position:relative;overflow:hidden;background:{{ m.bg }};border:1px solid {{ m.border }};border-radius:16px;padding:18px 20px;display:flex;flex-direction:column;gap:14px;animation:phIn 420ms cubic-bezier(.2,.8,.2,1) both{{ m.glowAnim }};animation-delay:{{ m.delay }};transition:transform 200ms ease,border-color 200ms ease" style-hover="transform:translateY(-3px);border-color:#B7E44B">
+              <sc-if value="{{ m.hi }}" hint-placeholder-val="{{ false }}"><div style="position:absolute;top:0;bottom:0;left:0;width:40%;background:linear-gradient(90deg,transparent,rgba(255,255,255,.45),transparent);pointer-events:none;animation:phSweep 3.6s ease-in-out 900ms infinite"></div></sc-if>
+              <div style="display:flex;justify-content:space-between;align-items:center">
+                <div style="color:{{ m.labelFg }};font-size:12px;font-weight:500">{{ m.label }}</div>
+                <div style="width:32px;height:32px;border-radius:10px;background:{{ m.iconBg }};color:{{ m.fg }};display:grid;place-items:center">{{ m.icon }}</div>
+              </div>
+              <div style="font-size:34px;font-weight:600;letter-spacing:-0.03em;color:{{ m.fg }};font-variant-numeric:tabular-nums">{{ m.shown }}</div>
+              <div style="display:flex;justify-content:space-between;align-items:center;gap:8px"><span style="color:{{ m.labelFg }};font-size:12px">{{ m.note }}</span><span style="display:flex;align-items:center;gap:4px;color:{{ m.fg }};font-size:12px;font-weight:500">{{ m.cta }}{{ m.arrow }}</span></div>
+            </div>
+          </sc-for>
+        </div>
+        <div style="background:#18191A;border:1px solid #282A2B;border-radius:16px;padding:22px;display:flex;flex-direction:column;gap:18px;animation:phIn 360ms ease both">
+          <div style="display:flex;justify-content:space-between;align-items:flex-start;gap:12px;flex-wrap:wrap">
+            <div style="display:flex;flex-direction:column;gap:6px">
+              <div style="font-weight:600">Research activity</div>
+              <div style="display:flex;align-items:baseline;gap:10px;flex-wrap:wrap"><span style="font-size:30px;font-weight:600;letter-spacing:-0.03em;font-variant-numeric:tabular-nums">{{ trendTotal }}</span><span style="color:#9A9D9F;font-size:13px">{{ trendCaption }}</span></div>
+              <span style="color:#6c7072;font-size:11px;font-family:'Geist Mono',monospace">Internal activity · not Amazon traffic</span>
+            </div>
+            <div style="display:flex;gap:8px;flex-wrap:wrap">
+              <div role="radiogroup" aria-label="Series" style="display:flex;gap:2px;padding:3px;border-radius:999px;background:#0f1011;border:1px solid #282A2B">
+                <sc-for list="{{ seriesBtns }}" as="s" hint-placeholder-count="2"><button onClick="{{ s.onClick }}" role="radio" aria-checked="{{ s.on }}" style="height:28px;padding:0 12px;border:none;border-radius:999px;background:{{ s.bg }};color:{{ s.fg }};font-size:12px;font-weight:500;cursor:pointer;transition:background 200ms ease,color 200ms ease">{{ s.label }}</button></sc-for>
+              </div>
+              <div role="radiogroup" aria-label="Range" style="display:flex;gap:2px;padding:3px;border-radius:999px;background:#0f1011;border:1px solid #282A2B">
+                <sc-for list="{{ rangeBtns }}" as="s" hint-placeholder-count="3"><button onClick="{{ s.onClick }}" role="radio" aria-checked="{{ s.on }}" style="height:28px;padding:0 12px;border:none;border-radius:999px;background:{{ s.bg }};color:{{ s.fg }};font-size:12px;font-family:'Geist Mono',monospace;cursor:pointer;transition:background 200ms ease,color 200ms ease">{{ s.label }}</button></sc-for>
+              </div>
+            </div>
+          </div>
+          <div style="position:relative;height:220px">
+            <svg viewBox="0 0 600 200" preserveAspectRatio="none" style="position:absolute;inset:0;width:100%;height:100%;overflow:visible" role="img" aria-label="Products saved per week over the last 8 weeks">
+              <defs><linearGradient id="phArea" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#B7E44B" stop-opacity="0.28"></stop><stop offset="1" stop-color="#B7E44B" stop-opacity="0"></stop></linearGradient></defs>
+              <line x1="0" y1="30" x2="600" y2="30" stroke="#232526" stroke-dasharray="3 5" vector-effect="non-scaling-stroke"></line>
+              <line x1="0" y1="105" x2="600" y2="105" stroke="#232526" stroke-dasharray="3 5" vector-effect="non-scaling-stroke"></line>
+              <line x1="0" y1="180" x2="600" y2="180" stroke="#282A2B" vector-effect="non-scaling-stroke"></line>
+              <path d="{{ trendArea }}" fill="url(#phArea)" style="transition:d 500ms cubic-bezier(.2,.8,.2,1);animation:phFadeIn 900ms ease 700ms both"></path>
+              <path d="{{ trendLine }}" pathLength="1" fill="none" stroke="#B7E44B" stroke-width="2.5" stroke-linejoin="round" vector-effect="non-scaling-stroke" style="stroke-dasharray:1;transition:d 500ms cubic-bezier(.2,.8,.2,1);animation:phDraw 1300ms cubic-bezier(.6,0,.2,1) 250ms both"></path>
+            </svg>
+            <div style="position:absolute;left:{{ trendLast.left }};top:{{ trendLast.top }};width:10px;height:10px;margin:-5px 0 0 -5px;pointer-events:none;transition:left 500ms ease,top 500ms ease;animation:phFadeIn 300ms ease 1500ms both">
+              <div style="position:absolute;inset:0;border-radius:50%;background:#B7E44B;animation:phBeacon 1.8s ease-out 1600ms infinite"></div>
+              <div style="position:absolute;inset:0;border-radius:50%;background:#B7E44B;box-shadow:0 0 12px rgba(183,228,75,.8)"></div>
+            </div>
+            <sc-if value="{{ trendTip }}" hint-placeholder-val="{{ false }}">
+              <div style="position:absolute;left:{{ trendTip.left }};top:0;bottom:20px;width:1px;background:#3a3d3f;pointer-events:none"></div>
+              <div style="position:absolute;left:{{ trendTip.left }};top:{{ trendTip.top }};width:12px;height:12px;margin:-6px 0 0 -6px;border-radius:50%;background:#B7E44B;box-shadow:0 0 0 4px rgba(183,228,75,.2);pointer-events:none"></div>
+              <div style="position:absolute;left:{{ trendTip.left }};top:{{ trendTip.top }};transform:translate(-50%,calc(-100% - 14px));background:#F8F9FA;color:#111213;border-radius:10px;padding:8px 12px;font-size:12px;white-space:nowrap;pointer-events:none;box-shadow:0 8px 24px rgba(0,0,0,.4)"><div style="font-weight:600">{{ trendTip.text }}</div><div style="color:#55595c">{{ trendTip.week }}</div></div>
+            </sc-if>
+            <div style="position:absolute;inset:0;display:flex">
+              <sc-for list="{{ trendCols }}" as="t" hint-placeholder-count="8">
+                <div onMouseEnter="{{ t.onEnter }}" onMouseLeave="{{ t.onLeave }}" style="flex:1;display:flex;align-items:flex-end;justify-content:center;cursor:crosshair"><span style="font-size:11px;color:#6c7072;font-family:'Geist Mono',monospace;transform:translateY(18px)">{{ t.label }}</span></div>
+              </sc-for>
+            </div>
+          </div>
+          <div style="height:8px"></div>
+        </div>
+        <div style="display:grid;grid-template-columns:repeat(auto-fit,minmax(320px,1fr));gap:16px">
+          <div style="min-width:0;background:#18191A;border:1px solid #282A2B;border-radius:16px;padding:20px;display:flex;flex-direction:column;gap:18px">
+            <div style="display:flex;justify-content:space-between;align-items:center;gap:12px;flex-wrap:wrap">
+              <div style="display:flex;flex-direction:column;gap:4px">
+                <div style="font-weight:600">Estimated product profitability</div>
+                <div style="color:#9A9D9F;font-size:12px">Net margin per unit from saved profit scenarios</div>
+              </div>
+              <span style="display:inline-flex;align-items:center;height:22px;padding:0 8px;border-radius:999px;font-size:11px;font-family:'Geist Mono',monospace;background:rgba(233,180,76,.14);color:#E9B44C">Estimated</span>
+            </div>
+            <div style="display:flex;align-items:center;gap:12px;flex-wrap:wrap;font-size:12px;color:#9A9D9F">
+              <label style="display:flex;align-items:center;gap:10px;flex:1;min-width:200px">Target margin
+                <input type="range" min="0" max="30" step="1" value="{{ target }}" onChange="{{ onTarget }}" aria-label="Target margin" style="flex:1;accent-color:#B7E44B;cursor:pointer">
+                <span style="font-family:'Geist Mono',monospace;color:#F6F7F8;min-width:34px;text-align:right">{{ target }}%</span>
+              </label>
+              <span style="color:#C9CDD0">{{ targetSummary }}</span>
+            </div>
+            <div style="position:relative;display:flex;align-items:flex-end;gap:14px;height:200px;border-bottom:1px solid #282A2B;padding-bottom:2px">
+              <div aria-hidden="true" style="position:absolute;left:0;right:0;bottom:{{ targetY }};border-top:1px dashed #B7E44B;opacity:.55;pointer-events:none;transition:bottom 200ms ease;z-index:1"><span style="position:absolute;right:0;top:-18px;font-family:'Geist Mono',monospace;font-size:10px;color:#B7E44B">target</span></div>
+              <sc-for list="{{ chart }}" as="b" hint-placeholder-count="5">
+                <button onClick="{{ b.open }}" onMouseEnter="{{ b.enter }}" onMouseLeave="{{ b.leave }}" onFocus="{{ b.enter }}" onBlur="{{ b.leave }}" aria-label="{{ b.aria }}" style="position:relative;flex:1;height:100%;display:flex;flex-direction:column;justify-content:flex-end;align-items:center;gap:6px;background:none;border:none;padding:0;cursor:pointer;opacity:{{ b.dim }};transition:opacity 200ms ease">
+                  <sc-if value="{{ b.isHover }}" hint-placeholder-val="{{ false }}">
+                    <div style="position:absolute;bottom:calc({{ b.h }} + 30px);left:50%;transform:translateX(-50%);background:#F8F9FA;color:#111213;border-radius:10px;padding:8px 12px;font-size:12px;white-space:nowrap;text-align:left;box-shadow:0 8px 24px rgba(0,0,0,.4);z-index:3;animation:phIn 160ms ease both;pointer-events:none"><div style="font-weight:600">{{ b.full }}</div><div style="color:#55595c">{{ b.tip }}</div><div style="color:#4d7a00;font-weight:500;margin-top:2px">Open record →</div></div>
+                  </sc-if>
+                  <div style="font-family:'Geist Mono',monospace;font-size:12px;color:{{ b.fg }};animation:phFadeIn 400ms ease both;animation-delay:{{ b.labelDelay }};transition:color 200ms ease">{{ b.label }}</div>
+                  <div style="width:100%;max-width:64px;height:{{ b.h }};background:{{ b.bg }};border-radius:8px 8px 3px 3px;box-shadow:{{ b.shadow }};transition:height 300ms ease,background 250ms ease,box-shadow 200ms ease;transform-origin:50% 100%;animation:phGrowY 700ms cubic-bezier(.2,.8,.2,1) both;animation-delay:{{ b.delay }}"></div>
+                </button>
+              </sc-for>
+            </div>
+            <div style="display:flex;gap:14px">
+              <sc-for list="{{ chart }}" as="b" hint-placeholder-count="5">
+                <div style="flex:1;text-align:center;color:#9A9D9F;font-size:11px;line-height:1.3">{{ b.name }}</div>
+              </sc-for>
+            </div>
+          </div>
+          <div style="background:#18191A;border:1px solid #282A2B;border-radius:14px;padding:20px;display:flex;flex-direction:column;gap:16px">
+            <div style="font-weight:600">Research funnel</div>
+            <sc-for list="{{ funnel }}" as="f" hint-placeholder-count="4">
+              <button onClick="{{ f.onClick }}" style="display:flex;flex-direction:column;gap:6px;background:none;border:none;padding:6px 8px;margin:0 -8px;border-radius:10px;color:#F6F7F8;cursor:pointer;text-align:left;transition:background 150ms ease" style-hover="background:#1f2122">
+                <div style="display:flex;justify-content:space-between;font-size:13px;width:100%"><span style="color:#C9CDD0">{{ f.label }} <span style="color:#6c7072;font-size:11px;font-family:'Geist Mono',monospace;margin-left:4px">{{ f.conv }}</span></span><span style="font-family:'Geist Mono',monospace">{{ f.count }}</span></div>
+                <div style="width:100%;height:10px;border-radius:999px;background:#232526;overflow:hidden"><div style="height:100%;width:{{ f.w }};background:{{ f.bg }};border-radius:999px;transform-origin:0 50%;animation:phGrowX 800ms cubic-bezier(.2,.8,.2,1) both;animation-delay:{{ f.delay }}"></div></div>
+              </button>
+            </sc-for>
+            <div style="color:#6c7072;font-size:12px;line-height:1.5">Counts come from product status changes. Approved is set manually after review.</div>
+          </div>
+        </div>
+        <div style="display:grid;grid-template-columns:repeat(auto-fit,minmax(320px,1fr));gap:16px">
+          <div style="background:#18191A;border:1px solid #282A2B;border-radius:14px;padding:20px;display:flex;flex-direction:column;gap:14px">
+            <div style="font-weight:600">Top researched categories</div>
+            <sc-for list="{{ categories }}" as="c" hint-placeholder-count="4">
+              <button onClick="{{ c.onClick }}" title="Show {{ c.name }} products" style="display:grid;grid-template-columns:140px minmax(0,1fr) 24px;align-items:center;gap:12px;font-size:13px;background:none;border:none;color:#F6F7F8;padding:8px;margin:0 -8px;border-radius:10px;cursor:pointer;text-align:left;transition:background 150ms ease" style-hover="background:#1f2122">
+                <span style="color:#C9CDD0">{{ c.name }}</span>
+                <div style="height:8px;border-radius:999px;background:#232526"><div style="height:100%;width:{{ c.w }};background:#F6F7F8;border-radius:999px;transform-origin:0 50%;animation:phGrowX 800ms cubic-bezier(.2,.8,.2,1) both;animation-delay:{{ c.delay }}"></div></div>
+                <span style="font-family:'Geist Mono',monospace;text-align:right">{{ c.count }}</span>
+              </button>
+            </sc-for>
+          </div>
+          <div style="grid-column:span 2;min-width:0;background:#18191A;border:1px solid #282A2B;border-radius:14px;padding:20px;display:flex;flex-direction:column;gap:14px">
+            <div style="display:flex;justify-content:space-between;align-items:center"><div style="font-weight:600">AI research insights</div><button onClick="{{ goAi }}" style="background:none;border:none;color:#B7E44B;font-size:13px;cursor:pointer">Open assistant</button></div>
+            <sc-for list="{{ insights }}" as="i" hint-placeholder-count="3">
+              <div style="display:flex;gap:12px;align-items:flex-start;padding:12px 0;border-top:1px solid #232526;animation:phIn 500ms ease both;animation-delay:{{ i.delay }}">
+                <span style="flex:none;width:8px;height:8px;border-radius:50%;margin-top:7px;background:{{ i.dot }}"></span>
+                <div style="flex:1;min-width:0;display:flex;flex-direction:column;gap:8px">
+                  <div style="line-height:1.5;text-wrap:pretty">{{ i.text }}</div>
+                  <div style="display:flex;align-items:center;gap:12px;flex-wrap:wrap">
+                    <span style="color:#6c7072;font-size:12px;font-family:'Geist Mono',monospace">{{ i.source }}</span>
+                    <button onClick="{{ i.act }}" style="height:28px;padding:0 12px;border-radius:999px;border:1px solid #3d4e1c;background:rgba(183,228,75,.08);color:#B7E44B;font-size:12px;font-weight:500;cursor:pointer;transition:background 150ms ease" style-hover="background:rgba(183,228,75,.16)">{{ i.actLabel }}</button>
+                  </div>
+                </div>
+                <button onClick="{{ i.dismiss }}" aria-label="Dismiss insight" title="Dismiss" style="flex:none;width:28px;height:28px;border-radius:8px;border:none;background:transparent;color:#6c7072;display:grid;place-items:center;cursor:pointer" style-hover="color:#F6F7F8;background:#232526">{{ iconXs }}</button>
+              </div>
+            </sc-for>
+            <sc-if value="{{ hasDismissed }}" hint-placeholder-val="{{ false }}">
+              <button onClick="{{ restoreInsights }}" style="align-self:flex-start;background:none;border:none;color:#9A9D9F;font-size:12px;cursor:pointer;padding:0">Restore {{ dismissedCount }} dismissed</button>
+            </sc-if>
+          </div>
+        </div>
+      </sc-if>
+
+      <!-- PRODUCT RESEARCH -->
+      <sc-if value="{{ isResearch }}" hint-placeholder-val="{{ false }}">
+        <div style="background:#18191A;border:1px solid #282A2B;border-radius:14px;padding:20px;display:flex;flex-direction:column;gap:12px">
+          <div style="font-weight:600">Save an amazon.sa product</div>
+          <div style="display:flex;gap:10px;flex-wrap:wrap">
+            <input value="{{ input }}" onChange="{{ onInput }}" onKeyDown="{{ onInputKey }}" placeholder="Paste amazon.sa URL or ASIN, e.g. B0C1XK7Q2M" aria-label="Amazon URL or ASIN" style="flex:1;min-width:240px;height:42px;background:#0B0B0C;border:1px solid #282A2B;border-radius:10px;color:#F6F7F8;padding:0 14px;font-size:14px;font-family:'Geist Mono',monospace">
+            <button onClick="{{ onSave }}" style="height:42px;padding:0 20px;border:none;border-radius:10px;background:#B7E44B;color:#111213;font-weight:600;cursor:pointer">Save product</button>
+          </div>
+          <div role="note" style="display:flex;gap:12px;align-items:flex-start;background:rgba(233,180,76,.07);border:1px solid #3a2f17;border-radius:10px;padding:12px 14px">
+            <span style="color:#E9B44C;flex:none;display:grid;place-items:center;padding-top:1px">{{ iconPlugOff }}</span>
+            <div style="flex:1;color:#d9c79f;font-size:13px;line-height:1.5">Amazon Selling Partner API isn’t connected. Products still save, with fields marked Missing until you enter or verify them.</div>
+            <button onClick="{{ goIntegrations }}" style="flex:none;background:none;border:none;color:#E9B44C;font-size:13px;cursor:pointer;white-space:nowrap">View integrations</button>
+          </div>
+        </div>
+        <div style="display:flex;gap:8px;flex-wrap:wrap">
+          <sc-if value="{{ catFilter }}" hint-placeholder-val="{{ false }}">
+            <button onClick="{{ clearCat }}" style="height:32px;padding:0 10px 0 14px;border-radius:999px;border:1px solid #B7E44B;background:rgba(183,228,75,.1);color:#B7E44B;font-size:12px;font-weight:500;cursor:pointer;display:flex;gap:6px;align-items:center">{{ catFilter }}{{ iconXs }}</button>
+          </sc-if>
+          <sc-for list="{{ filters }}" as="f" hint-placeholder-count="5">
+            <button onClick="{{ f.onClick }}" style="height:32px;padding:0 14px;border-radius:999px;border:1px solid {{ f.border }};background:{{ f.bg }};color:{{ f.fg }};font-size:12px;font-weight:500;cursor:pointer;display:flex;gap:8px;align-items:center">{{ f.label }}<span style="font-family:'Geist Mono',monospace;opacity:.7">{{ f.count }}</span></button>
+          </sc-for>
+        </div>
+        <div style="background:#18191A;border:1px solid #282A2B;border-radius:14px;overflow-x:auto">
+          <table style="width:100%;border-collapse:collapse;font-size:13px;min-width:820px">
+            <thead><tr style="color:#9A9D9F;text-align:left">
+              <th style="padding:14px 20px;font-weight:500">Product</th><th style="padding:14px 12px;font-weight:500">ASIN</th><th style="padding:14px 12px;font-weight:500">Status</th><th style="padding:14px 12px;font-weight:500">Price</th><th style="padding:14px 12px;font-weight:500">Est. margin</th><th style="padding:14px 20px;font-weight:500">Captured</th>
+            </tr></thead>
+            <tbody>
+              <sc-for list="{{ rows }}" as="p" hint-placeholder-count="6">
+                <tr onClick="{{ p.open }}" style="border-top:1px solid #232526;cursor:pointer" style-hover="background:#1e2021">
+                  <td style="padding:14px 20px"><div style="font-weight:500">{{ p.title }}</div><div style="color:#6c7072;font-size:12px">{{ p.categoryLabel }}</div></td>
+                  <td style="padding:14px 12px;font-family:'Geist Mono',monospace;color:#C9CDD0">{{ p.asin }}</td>
+                  <td style="padding:14px 12px"><span style="display:inline-flex;align-items:center;height:22px;padding:0 8px;border-radius:999px;font-size:11px;font-family:'Geist Mono',monospace;background:{{ p.st.bg }};color:{{ p.st.fg }}">{{ p.status }}</span></td>
+                  <td style="padding:14px 12px"><div style="display:flex;gap:8px;align-items:center"><span style="font-family:'Geist Mono',monospace">{{ p.priceLabel }}</span><span style="display:inline-flex;align-items:center;height:20px;padding:0 7px;border-radius:999px;font-size:10px;font-family:'Geist Mono',monospace;background:{{ p.pv.bg }};color:{{ p.pv.fg }}">{{ p.pv.label }}</span></div></td>
+                  <td style="padding:14px 12px;font-family:'Geist Mono',monospace;color:{{ p.marginFg }}">{{ p.marginLabel }}</td>
+                  <td style="padding:14px 20px;color:#9A9D9F">{{ p.captured }}</td>
+                </tr>
+              </sc-for>
+            </tbody>
+          </table>
+        </div>
+      </sc-if>
+
+      <!-- PRODUCT DETAIL -->
+      <sc-if value="{{ isDetail }}" hint-placeholder-val="{{ false }}">
+        <div style="display:flex;gap:8px;flex-wrap:wrap;align-items:center">
+          <button onClick="{{ goResearch }}" style="height:32px;padding:0 12px;border-radius:999px;border:1px solid #282A2B;background:transparent;color:#9A9D9F;font-size:12px;cursor:pointer">← All products</button>
+          <span style="color:#6c7072;font-size:12px;margin-left:8px">Set status</span>
+          <sc-for list="{{ statusBtns }}" as="s" hint-placeholder-count="4">
+            <button onClick="{{ s.onClick }}" style="height:32px;padding:0 12px;border-radius:999px;border:1px solid {{ s.border }};background:{{ s.bg }};color:{{ s.fg }};font-size:11px;font-family:'Geist Mono',monospace;cursor:pointer">{{ s.label }}</button>
+          </sc-for>
+          <button onClick="{{ openDelete }}" style="margin-left:auto;height:32px;padding:0 12px;border-radius:999px;border:1px solid #4a2a27;background:transparent;color:#F07167;font-size:12px;cursor:pointer;display:flex;align-items:center;gap:6px">{{ iconTrashSm }} Delete</button>
+        </div>
+        <div style="display:grid;grid-template-columns:repeat(auto-fit,minmax(320px,1fr));gap:16px">
+          <div style="background:#18191A;border:1px solid #282A2B;border-radius:14px;padding:20px;display:flex;flex-direction:column;gap:4px">
+            <div style="display:flex;gap:16px;margin-bottom:12px">
+              <div style="flex:none;width:96px;height:96px;border-radius:10px;background:repeating-linear-gradient(135deg,#1e2021 0 6px,#232526 6px 12px);display:grid;place-items:center;font-family:'Geist Mono',monospace;font-size:10px;color:#6c7072;text-align:center">permitted<br>image</div>
+              <div style="display:flex;flex-direction:column;gap:6px;min-width:0">
+                <div style="font-weight:600;font-size:16px;line-height:1.35">{{ sel.title }}</div>
+                <div style="font-family:'Geist Mono',monospace;color:#9A9D9F;font-size:12px">amazon.sa/dp/{{ sel.asin }}</div>
+              </div>
+            </div>
+            <sc-for list="{{ selFields }}" as="f" hint-placeholder-count="9">
+              <div style="display:grid;grid-template-columns:120px minmax(0,1fr) auto;gap:12px;align-items:center;padding:10px 0;border-top:1px solid #232526;font-size:13px">
+                <span style="color:#9A9D9F">{{ f.label }}</span>
+                <span style="font-family:'Geist Mono',monospace;color:{{ f.fg }}">{{ f.value }}</span>
+                <span style="display:inline-flex;align-items:center;height:20px;padding:0 7px;border-radius:999px;font-size:10px;font-family:'Geist Mono',monospace;background:{{ f.pv.bg }};color:{{ f.pv.fg }}">{{ f.pv.label }}</span>
+              </div>
+            </sc-for>
+          </div>
+          <div style="display:flex;flex-direction:column;gap:16px">
+            <div style="background:#18191A;border:1px solid #282A2B;border-radius:14px;padding:20px;display:flex;flex-direction:column;gap:12px">
+              <div style="display:flex;justify-content:space-between;align-items:center"><div style="font-weight:600">Supplier quotes</div><button onClick="{{ openQuote }}" style="background:none;border:none;color:#B7E44B;font-size:13px;cursor:pointer">+ Add quote</button></div>
+              <sc-if value="{{ selHasOffers }}" hint-placeholder-val="{{ true }}">
+                <sc-for list="{{ selOffers }}" as="o" hint-placeholder-count="2">
+                  <div style="display:grid;grid-template-columns:minmax(0,1fr) auto;gap:4px 12px;padding:10px 0;border-top:1px solid #232526;font-size:13px">
+                    <span>{{ o.supplier }}</span><span style="font-family:'Geist Mono',monospace">{{ o.cost }}</span>
+                    <span style="color:#6c7072;font-size:12px">{{ o.platform }} · MOQ {{ o.moq }} · {{ o.lead }}</span><span style="color:#6c7072;font-size:12px">{{ o.date }}</span>
+                  </div>
+                </sc-for>
+              </sc-if>
+              <sc-if value="{{ selNoOffers }}" hint-placeholder-val="{{ false }}">
+                <div style="color:#9A9D9F;font-size:13px;padding:16px;border:1px dashed #282A2B;border-radius:10px;line-height:1.5">No supplier quotes yet. Add a dated quote from Alibaba, Made-in-China or AliExpress.</div>
+              </sc-if>
+            </div>
+            <div style="background:#18191A;border:1px solid #282A2B;border-radius:14px;padding:20px;display:flex;flex-direction:column;gap:12px">
+              <div style="font-weight:600">Profit scenario</div>
+              <div style="color:#9A9D9F;line-height:1.5">{{ selScenario }}</div>
+              <button onClick="{{ goCalculator }}" style="align-self:flex-start;height:36px;padding:0 16px;border:none;border-radius:10px;background:#F8F9FA;color:#111213;font-weight:500;cursor:pointer">Open in Profit Calculator</button>
+            </div>
+            <div style="background:#18191A;border:1px solid #282A2B;border-radius:14px;padding:20px;display:flex;flex-direction:column;gap:10px">
+              <div style="font-weight:600">Notes</div>
+              <div style="color:#9A9D9F;line-height:1.5;font-size:13px">{{ sel.notesLabel }}</div>
+            </div>
+          </div>
+        </div>
+      </sc-if>
+
+      <!-- COLLECTIONS -->
+      <sc-if value="{{ isCollections }}" hint-placeholder-val="{{ false }}">
+        <div style="display:flex;justify-content:flex-end"><button onClick="{{ newCollection }}" style="height:36px;padding:0 16px;border:none;border-radius:10px;background:#F8F9FA;color:#111213;font-weight:500;cursor:pointer">+ New collection</button></div>
+        <div style="display:grid;grid-template-columns:repeat(auto-fill,minmax(260px,1fr));gap:16px">
+          <sc-for list="{{ collections }}" as="c" hint-placeholder-count="4">
+            <div onClick="{{ c.open }}" role="button" tabindex="0" style="cursor:pointer;background:#18191A;border:1px solid #282A2B;border-radius:16px;padding:20px;display:flex;flex-direction:column;gap:14px;opacity:{{ c.opacity }};transition:transform 180ms ease,border-color 180ms ease" style-hover="transform:translateY(-2px);border-color:#B7E44B">
+              <div style="display:flex;justify-content:space-between;align-items:flex-start;gap:8px">
+                <div style="font-weight:600;font-size:15px">{{ c.name }}</div>
+                <span style="font-family:'Geist Mono',monospace;font-size:11px;color:#9A9D9F">{{ c.state }}</span>
+              </div>
+              <div style="display:flex;gap:6px">
+                <sc-for list="{{ c.thumbs }}" as="t" hint-placeholder-count="3">
+                  <div style="width:44px;height:44px;border-radius:8px;background:repeating-linear-gradient(135deg,#1e2021 0 5px,#232526 5px 10px)"></div>
+                </sc-for>
+              </div>
+              <div style="display:flex;justify-content:space-between;color:#9A9D9F;font-size:12px"><span>{{ c.count }} products</span><span>Updated {{ c.updated }}</span></div>
+            </div>
+          </sc-for>
+        </div>
+      </sc-if>
+
+      <sc-if value="{{ isCollection }}" hint-placeholder-val="{{ false }}">
+        <div style="display:flex;gap:8px;align-items:center;flex-wrap:wrap">
+          <button onClick="{{ goCollections }}" style="height:32px;padding:0 12px;border-radius:999px;border:1px solid #282A2B;background:transparent;color:#9A9D9F;font-size:12px;cursor:pointer">← All collections</button>
+          <div style="font-weight:600;font-size:18px;margin-left:8px">{{ coll.name }}</div>
+          <span style="font-family:'Geist Mono',monospace;font-size:11px;color:#9A9D9F">{{ coll.state }}</span>
+        </div>
+        <sc-if value="{{ collHasItems }}" hint-placeholder-val="{{ true }}">
+          <div style="display:grid;grid-template-columns:repeat(auto-fill,minmax(240px,1fr));gap:16px">
+            <sc-for list="{{ collItems }}" as="p" hint-placeholder-count="3">
+              <div onClick="{{ p.open }}" style="cursor:pointer;background:#18191A;border:1px solid #282A2B;border-radius:16px;overflow:hidden;display:flex;flex-direction:column;transition:transform 180ms ease,border-color 180ms ease" style-hover="transform:translateY(-2px);border-color:#3a3d3f">
+                <div style="height:120px;background:repeating-linear-gradient(135deg,#1e2021 0 6px,#232526 6px 12px);display:grid;place-items:center;font-family:'Geist Mono',monospace;font-size:10px;color:#6c7072">product image</div>
+                <div style="padding:16px;display:flex;flex-direction:column;gap:10px">
+                  <div style="font-weight:500;line-height:1.35">{{ p.title }}</div>
+                  <div style="display:flex;justify-content:space-between;align-items:center"><span style="display:inline-flex;align-items:center;height:22px;padding:0 8px;border-radius:999px;font-size:11px;font-family:'Geist Mono',monospace;background:{{ p.st.bg }};color:{{ p.st.fg }}">{{ p.status }}</span><span style="font-family:'Geist Mono',monospace;color:{{ p.marginFg }}">{{ p.marginLabel }}</span></div>
+                </div>
+              </div>
+            </sc-for>
+          </div>
+        </sc-if>
+        <sc-if value="{{ collEmpty }}" hint-placeholder-val="{{ false }}">
+          <div role="status" style="background:#18191A;border:1px dashed #282A2B;border-radius:16px;padding:48px 24px;display:flex;flex-direction:column;align-items:center;gap:12px;text-align:center">
+            <div style="width:48px;height:48px;border-radius:14px;background:#232526;color:#C9CDD0;display:grid;place-items:center">{{ iconFolder }}</div>
+            <div style="font-weight:600">This collection is empty</div>
+            <div style="color:#9A9D9F;max-width:380px;line-height:1.5">Add products from Product Research to group them for review.</div>
+            <button onClick="{{ goResearch }}" style="height:38px;padding:0 16px;border:none;border-radius:10px;background:#F8F9FA;color:#111213;font-weight:500;cursor:pointer">Browse products</button>
+          </div>
+        </sc-if>
+      </sc-if>
+
+      <!-- COMPARE -->
+      <sc-if value="{{ isCompare }}" hint-placeholder-val="{{ false }}">
+        <div style="background:#18191A;border:1px solid #282A2B;border-radius:14px;overflow-x:auto">
+          <table style="width:100%;border-collapse:collapse;font-size:13px;min-width:720px">
+            <thead><tr>
+              <th style="padding:16px 20px;text-align:left;color:#9A9D9F;font-weight:500;width:160px">Field</th>
+              <sc-for list="{{ cmpHeads }}" as="h" hint-placeholder-count="3">
+                <th style="padding:16px 12px;text-align:left;font-weight:600;vertical-align:top">{{ h.title }}<div style="font-family:'Geist Mono',monospace;color:#6c7072;font-weight:400;font-size:11px;margin-top:4px">{{ h.asin }}</div></th>
+              </sc-for>
+            </tr></thead>
+            <tbody>
+              <sc-for list="{{ cmpRows }}" as="r" hint-placeholder-count="8">
+                <tr style="border-top:1px solid #232526">
+                  <td style="padding:12px 20px;color:#9A9D9F">{{ r.label }}</td>
+                  <sc-for list="{{ r.cells }}" as="c" hint-placeholder-count="3">
+                    <td style="padding:12px 12px"><div style="display:flex;gap:8px;align-items:center;flex-wrap:wrap"><span style="font-family:'Geist Mono',monospace;color:{{ c.fg }}">{{ c.v }}</span><span style="display:inline-flex;align-items:center;height:20px;padding:0 7px;border-radius:999px;font-size:10px;font-family:'Geist Mono',monospace;background:{{ c.pv.bg }};color:{{ c.pv.fg }}">{{ c.pv.label }}</span></div></td>
+                  </sc-for>
+                </tr>
+              </sc-for>
+            </tbody>
+          </table>
+        </div>
+        <div style="color:#6c7072;font-size:12px">Missing and stale values stay visible. Comparisons never fill gaps with assumed values.</div>
+      </sc-if>
+
+      <!-- SUPPLIERS -->
+      <sc-if value="{{ isSuppliers }}" hint-placeholder-val="{{ false }}">
+        <div style="display:flex;justify-content:flex-end"><button onClick="{{ openQuote }}" style="height:36px;padding:0 16px;border:none;border-radius:10px;background:#F8F9FA;color:#111213;font-weight:500;cursor:pointer">+ Add quote for {{ sel.title }}</button></div>
+        <div style="display:grid;grid-template-columns:repeat(auto-fit,minmax(200px,1fr));gap:16px">
+          <sc-for list="{{ platformStats }}" as="s" hint-placeholder-count="3">
+            <div style="background:#18191A;border:1px solid #282A2B;border-radius:14px;padding:18px 20px;display:flex;flex-direction:column;gap:8px">
+              <div style="color:#9A9D9F;font-size:12px">{{ s.name }}</div>
+              <div style="font-size:24px;font-weight:600;font-family:'Geist Mono',monospace">{{ s.count }} <span style="font-size:13px;color:#9A9D9F;font-weight:400">quotes</span></div>
+              <div style="color:#6c7072;font-size:12px">{{ s.note }}</div>
+            </div>
+          </sc-for>
+        </div>
+        <div style="background:#18191A;border:1px solid #282A2B;border-radius:14px;overflow-x:auto">
+          <table style="width:100%;border-collapse:collapse;font-size:13px;min-width:820px">
+            <thead><tr style="color:#9A9D9F;text-align:left">
+              <th style="padding:14px 20px;font-weight:500">Supplier</th><th style="padding:14px 12px;font-weight:500">Product</th><th style="padding:14px 12px;font-weight:500">Unit cost</th><th style="padding:14px 12px;font-weight:500">MOQ</th><th style="padding:14px 12px;font-weight:500">Lead time</th><th style="padding:14px 20px;font-weight:500">Quote date</th>
+            </tr></thead>
+            <tbody>
+              <sc-for list="{{ offers }}" as="o" hint-placeholder-count="6">
+                <tr style="border-top:1px solid #232526">
+                  <td style="padding:14px 20px"><div style="font-weight:500">{{ o.supplier }}</div><div style="color:#6c7072;font-size:12px">{{ o.platform }}</div></td>
+                  <td style="padding:14px 12px;color:#C9CDD0">{{ o.productTitle }}</td>
+                  <td style="padding:14px 12px;font-family:'Geist Mono',monospace">{{ o.cost }}</td>
+                  <td style="padding:14px 12px;font-family:'Geist Mono',monospace">{{ o.moq }}</td>
+                  <td style="padding:14px 12px">{{ o.lead }}</td>
+                  <td style="padding:14px 20px"><div style="display:flex;gap:8px;align-items:center"><span style="color:#9A9D9F">{{ o.date }}</span><span style="display:inline-flex;align-items:center;height:20px;padding:0 7px;border-radius:999px;font-size:10px;font-family:'Geist Mono',monospace;background:{{ o.pv.bg }};color:{{ o.pv.fg }}">{{ o.pv.label }}</span></div></td>
+                </tr>
+              </sc-for>
+            </tbody>
+          </table>
+        </div>
+      </sc-if>
+
+      <!-- CALCULATOR -->
+      <sc-if value="{{ isCalculator }}" hint-placeholder-val="{{ false }}">
+        <div style="display:grid;grid-template-columns:repeat(auto-fit,minmax(340px,1fr));gap:16px;align-items:start">
+          <div style="background:#18191A;border:1px solid #282A2B;border-radius:14px;padding:20px;display:flex;flex-direction:column;gap:18px">
+            <div style="display:flex;justify-content:space-between;gap:12px;flex-wrap:wrap"><div style="font-weight:600">Assumptions</div><div style="color:#9A9D9F;font-size:12px">Scenario: Water bottle 1L · Base case</div></div>
+            <sc-for list="{{ calcGroups }}" as="g" hint-placeholder-count="3">
+              <div style="display:flex;flex-direction:column;gap:10px">
+                <div style="font-family:'Geist Mono',monospace;font-size:11px;color:#6c7072;text-transform:uppercase;letter-spacing:0.06em">{{ g.name }}</div>
+                <sc-for list="{{ g.fields }}" as="f" hint-placeholder-count="3">
+                  <label style="display:grid;grid-template-columns:minmax(0,1fr) 120px;gap:12px;align-items:center;font-size:13px">
+                    <span style="display:flex;flex-direction:column;gap:3px"><span>{{ f.label }}</span><span style="color:{{ f.pv.fg }};font-size:11px;font-family:'Geist Mono',monospace">{{ f.pv.label }} · {{ f.unit }}</span></span>
+                    <input value="{{ f.value }}" onChange="{{ f.onChange }}" inputmode="decimal" style="height:36px;background:#0B0B0C;border:1px solid {{ f.border }};border-radius:8px;color:#F6F7F8;padding:0 10px;font-family:'Geist Mono',monospace;font-size:13px;text-align:right;width:100%;box-sizing:border-box">
+                  </label>
+                </sc-for>
+              </div>
+            </sc-for>
+          </div>
+          <div style="display:flex;flex-direction:column;gap:16px">
+            <sc-if value="{{ calcComplete }}" hint-placeholder-val="{{ true }}">
+              <div style="display:grid;grid-template-columns:1fr 1fr;gap:16px">
+                <sc-for list="{{ results }}" as="r" hint-placeholder-count="4">
+                  <div style="background:#18191A;border:1px solid #282A2B;border-radius:14px;padding:18px 20px;display:flex;flex-direction:column;gap:8px">
+                    <div style="color:#9A9D9F;font-size:12px">{{ r.label }}</div>
+                    <div style="font-size:26px;font-weight:600;font-family:'Geist Mono',monospace;color:{{ r.fg }};letter-spacing:-0.02em">{{ r.value }}</div>
+                    <div style="color:#6c7072;font-size:11px;font-family:'Geist Mono',monospace">{{ r.basis }}</div>
+                  </div>
+                </sc-for>
+              </div>
+              <div style="background:#18191A;border:1px solid #282A2B;border-radius:14px;padding:20px;display:flex;flex-direction:column;gap:4px">
+                <button onClick="{{ toggleBreakdown }}" style="display:flex;justify-content:space-between;align-items:center;background:none;border:none;color:#F6F7F8;font-weight:600;font-size:14px;cursor:pointer;padding:0 0 10px">Per-unit breakdown <span style="color:#9A9D9F;font-weight:400;font-size:12px">{{ breakdownLabel }}</span></button>
+                <sc-if value="{{ showBreakdown }}" hint-placeholder-val="{{ true }}">
+                  <sc-for list="{{ breakdown }}" as="b" hint-placeholder-count="8">
+                    <div style="display:grid;grid-template-columns:minmax(0,1fr) auto;gap:2px 12px;padding:9px 0;border-top:1px solid #232526;font-size:13px">
+                      <span style="color:{{ b.labelFg }};font-weight:{{ b.weight }}">{{ b.label }}</span><span style="font-family:'Geist Mono',monospace;font-weight:{{ b.weight }}">{{ b.v }}</span>
+                      <span style="color:#6c7072;font-size:11px;font-family:'Geist Mono',monospace">{{ b.formula }}</span>
+                    </div>
+                  </sc-for>
+                </sc-if>
+              </div>
+            </sc-if>
+            <sc-if value="{{ calcIncomplete }}" hint-placeholder-val="{{ false }}">
+              <div role="alert" style="background:#18191A;border:1px solid #4a2a27;border-radius:14px;padding:20px;display:flex;flex-direction:column;gap:8px">
+                <div style="font-weight:600;color:#F07167">Incomplete estimate</div>
+                <div style="color:#C9CDD0;line-height:1.5">Missing inputs are never treated as zero. Enter: {{ missingList }}.</div>
+              </div>
+            </sc-if>
+            <div style="color:#6c7072;font-size:12px;line-height:1.5">Prices are VAT-inclusive at 15%; output VAT is removed before margin. Referral fee is applied to the VAT-inclusive price. Verify current amazon.sa fee schedules before relying on results.</div>
+          </div>
+        </div>
+      </sc-if>
+
+      <!-- AI -->
+      <sc-if value="{{ isAi }}" hint-placeholder-val="{{ false }}">
+        <div style="display:grid;grid-template-columns:repeat(auto-fit,minmax(320px,1fr));gap:16px;align-items:start">
+          <div style="grid-column:span 2;min-width:0;background:#18191A;border:1px solid #282A2B;border-radius:14px;padding:20px;display:flex;flex-direction:column;gap:16px">
+            <div style="align-self:flex-end;max-width:80%;background:#282A2B;border-radius:14px 14px 4px 14px;padding:12px 16px;line-height:1.5">Which shortlisted product looks strongest, and what's still unverified?</div>
+            <div style="display:flex;flex-direction:column;gap:12px;max-width:92%">
+              <div style="line-height:1.6;text-wrap:pretty">Based on your saved records, <strong>Stainless steel water bottle 1L</strong> has the highest estimated margin ({{ calcMargin }}) in the base-case scenario, with three dated supplier quotes. <strong>Magnetic car phone holder</strong> is lower at 18.9% but has the smallest MOQ (300).</div>
+              <div style="line-height:1.6;text-wrap:pretty;color:#C9CDD0">Unverified: both prices are user-entered, not pulled from a connected source. Sales rank is missing for both, so demand cannot be compared. Customs cost for the bottle is an estimate.</div>
+              <div style="display:flex;gap:6px;flex-wrap:wrap">
+                <span style="font-family:'Geist Mono',monospace;font-size:11px;color:#9A9D9F;border:1px solid #282A2B;border-radius:999px;padding:4px 10px">B0C1XK7Q2M · product record</span>
+                <span style="font-family:'Geist Mono',monospace;font-size:11px;color:#9A9D9F;border:1px solid #282A2B;border-radius:999px;padding:4px 10px">B09ZQW4M7P · product record</span>
+                <span style="font-family:'Geist Mono',monospace;font-size:11px;color:#9A9D9F;border:1px solid #282A2B;border-radius:999px;padding:4px 10px">Base case · scenario</span>
+                <span style="font-family:'Geist Mono',monospace;font-size:11px;color:#9A9D9F;border:1px solid #282A2B;border-radius:999px;padding:4px 10px">4 supplier quotes</span>
+              </div>
+            </div>
+            <div style="display:flex;gap:10px;border-top:1px solid #232526;padding-top:16px">
+              <input placeholder="Ask about your saved research…" style="flex:1;height:42px;background:#0B0B0C;border:1px solid #282A2B;border-radius:10px;color:#F6F7F8;padding:0 14px;font-size:14px">
+              <button style="height:42px;padding:0 18px;border:none;border-radius:10px;background:#B7E44B;color:#111213;font-weight:600;cursor:pointer">Ask</button>
+            </div>
+          </div>
+          <div style="background:#18191A;border:1px solid #282A2B;border-radius:14px;padding:20px;display:flex;flex-direction:column;gap:10px">
+            <div style="font-weight:600">Suggested questions</div>
+            <div style="color:#C9CDD0;padding:10px 0;border-top:1px solid #232526;line-height:1.4">Summarise the Q1 Shortlist collection</div>
+            <div style="color:#C9CDD0;padding:10px 0;border-top:1px solid #232526;line-height:1.4">Which products have stale or missing fields?</div>
+            <div style="color:#C9CDD0;padding:10px 0;border-top:1px solid #232526;line-height:1.4">Explain the break-even price for the water bottle</div>
+            <div style="color:#6c7072;font-size:12px;line-height:1.5;padding-top:6px">Answers use only stored records and cite them. The assistant cannot contact suppliers or change data.</div>
+          </div>
+        </div>
+      </sc-if>
+
+      <!-- REPORTS -->
+      <sc-if value="{{ isReports }}" hint-placeholder-val="{{ false }}">
+        <div style="background:#18191A;border:1px solid #282A2B;border-radius:14px;padding:20px;display:flex;flex-direction:column;gap:16px;max-width:640px">
+          <div style="font-weight:600">Export research</div>
+          <sc-for list="{{ exportOpts }}" as="e" hint-placeholder-count="4">
+            <label style="display:flex;gap:12px;align-items:center;cursor:pointer;font-size:14px"><input type="checkbox" checked="{{ e.on }}" onChange="{{ e.toggle }}" style="width:18px;height:18px;accent-color:#B7E44B">{{ e.label }}</label>
+          </sc-for>
+          <div style="display:flex;gap:8px;flex-wrap:wrap">
+            <span style="height:32px;padding:0 14px;border-radius:999px;background:#F8F9FA;color:#111213;font-size:12px;font-weight:500;display:flex;align-items:center">CSV</span>
+            <span style="height:32px;padding:0 14px;border-radius:999px;border:1px solid #282A2B;color:#6c7072;font-size:12px;display:flex;align-items:center">XLSX · later</span>
+            <span style="height:32px;padding:0 14px;border-radius:999px;border:1px solid #282A2B;color:#6c7072;font-size:12px;display:flex;align-items:center">PDF · later</span>
+          </div>
+          <button onClick="{{ onExport }}" style="align-self:flex-start;height:40px;padding:0 20px;border:none;border-radius:10px;background:#B7E44B;color:#111213;font-weight:600;cursor:pointer">Export CSV</button>
+        </div>
+      </sc-if>
+
+      <!-- INTEGRATIONS -->
+      <sc-if value="{{ isIntegrations }}" hint-placeholder-val="{{ false }}">
+        <div style="display:grid;grid-template-columns:repeat(auto-fill,minmax(280px,1fr));gap:16px">
+          <sc-for list="{{ integrations }}" as="i" hint-placeholder-count="6">
+            <div style="background:#18191A;border:1px solid #282A2B;border-radius:14px;padding:20px;display:flex;flex-direction:column;gap:12px">
+              <div style="display:flex;justify-content:space-between;align-items:center;gap:8px">
+                <div style="font-weight:600">{{ i.name }}</div>
+                <span style="display:inline-flex;align-items:center;gap:6px;height:22px;padding:0 8px;border-radius:999px;font-size:11px;font-family:'Geist Mono',monospace;background:{{ i.bg }};color:{{ i.fg }}">{{ i.status }}</span>
+              </div>
+              <div style="color:#9A9D9F;line-height:1.5;font-size:13px;flex:1">{{ i.desc }}</div>
+              <button style="align-self:flex-start;height:32px;padding:0 14px;border-radius:8px;border:1px solid #282A2B;background:transparent;color:#F6F7F8;font-size:12px;cursor:pointer">{{ i.action }}</button>
+            </div>
+          </sc-for>
+        </div>
+      </sc-if>
+
+      <!-- SETTINGS -->
+      <sc-if value="{{ isSettings }}" hint-placeholder-val="{{ false }}">
+        <div style="display:grid;grid-template-columns:repeat(auto-fit,minmax(320px,1fr));gap:16px;align-items:start">
+          <div style="display:flex;flex-direction:column;gap:16px">
+            <div style="background:#18191A;border:1px solid #282A2B;border-radius:14px;padding:20px;display:flex;flex-direction:column;gap:12px">
+              <div style="font-weight:600">Workspace</div>
+              <label style="display:flex;flex-direction:column;gap:6px;color:#9A9D9F;font-size:12px">Name<input value="Riyadh Research" readonly style="height:38px;background:#0B0B0C;border:1px solid #282A2B;border-radius:10px;color:#F6F7F8;padding:0 12px;font-size:14px"></label>
+              <label style="display:flex;flex-direction:column;gap:6px;color:#9A9D9F;font-size:12px">Default currency<input value="SAR" readonly style="height:38px;background:#0B0B0C;border:1px solid #282A2B;border-radius:10px;color:#F6F7F8;padding:0 12px;font-size:14px;font-family:'Geist Mono',monospace"></label>
+            </div>
+            <div style="background:#18191A;border:1px solid #282A2B;border-radius:14px;padding:20px;display:flex;flex-direction:column;gap:4px">
+              <div style="display:flex;justify-content:space-between;align-items:center;padding-bottom:8px"><div style="font-weight:600">Members</div><button style="background:none;border:none;color:#B7E44B;font-size:13px;cursor:pointer">Invite member</button></div>
+              <sc-for list="{{ members }}" as="m" hint-placeholder-count="2">
+                <div style="display:flex;align-items:center;gap:12px;padding:10px 0;border-top:1px solid #232526">
+                  <div style="width:32px;height:32px;border-radius:50%;background:#282A2B;display:grid;place-items:center;font-size:11px">{{ m.initials }}</div>
+                  <div style="flex:1;min-width:0"><div>{{ m.name }}</div><div style="color:#6c7072;font-size:12px">{{ m.email }}</div></div>
+                  <span style="font-family:'Geist Mono',monospace;font-size:11px;color:#9A9D9F">{{ m.role }}</span>
+                </div>
+              </sc-for>
+            </div>
+          </div>
+          <div style="background:#18191A;border:1px solid #282A2B;border-radius:14px;padding:20px;display:flex;flex-direction:column;gap:4px">
+            <div style="font-weight:600;padding-bottom:8px">Release notices</div>
+            <sc-for list="{{ releases }}" as="r" hint-placeholder-count="3">
+              <div style="display:flex;flex-direction:column;gap:4px;padding:12px 0;border-top:1px solid #232526">
+                <div style="display:flex;justify-content:space-between;gap:8px"><span style="font-weight:500">{{ r.title }}</span><span style="font-family:'Geist Mono',monospace;font-size:11px;color:#6c7072">{{ r.date }}</span></div>
+                <div style="color:#9A9D9F;font-size:13px;line-height:1.5">{{ r.body }}</div>
+              </div>
+            </sc-for>
+          </div>
+        </div>
+      </sc-if>
+
+    </div>
+  </main>
+  <sc-if value="{{ dlgQuote }}" hint-placeholder-val="{{ false }}">
+    <div onClick="{{ closeDialog }}" style="position:fixed;inset:0;background:rgba(0,0,0,.65);z-index:60;display:grid;place-items:center;padding:20px">
+      <div role="dialog" aria-modal="true" aria-label="Add supplier quote" onClick="{{ stop }}" style="width:100%;max-width:460px;background:#18191A;border:1px solid #282A2B;border-radius:18px;padding:24px;display:flex;flex-direction:column;gap:14px;animation:phIn 220ms ease both;box-shadow:0 24px 64px rgba(0,0,0,.5)">
+        <div style="display:flex;justify-content:space-between;align-items:center"><div style="font-weight:600;font-size:17px">Add supplier quote</div><button onClick="{{ closeDialog }}" aria-label="Close" style="background:none;border:none;color:#9A9D9F;cursor:pointer;display:grid;place-items:center">{{ iconX }}</button></div>
+        <div style="color:#9A9D9F;font-size:13px">For {{ sel.title }}</div>
+        <div style="display:flex;gap:6px;flex-wrap:wrap">
+          <sc-for list="{{ platformBtns }}" as="p" hint-placeholder-count="3">
+            <button onClick="{{ p.onClick }}" style="height:32px;padding:0 12px;border-radius:999px;border:1px solid {{ p.border }};background:{{ p.bg }};color:{{ p.fg }};font-size:12px;cursor:pointer;white-space:nowrap">{{ p.label }}</button>
+          </sc-for>
+        </div>
+        <sc-for list="{{ quoteFields }}" as="f" hint-placeholder-count="4">
+          <label style="display:flex;flex-direction:column;gap:6px;color:#9A9D9F;font-size:12px">{{ f.label }}<input value="{{ f.value }}" onChange="{{ f.onChange }}" placeholder="{{ f.ph }}" style="height:40px;background:#0B0B0C;border:1px solid #282A2B;border-radius:10px;color:#F6F7F8;padding:0 12px;font-size:14px"></label>
+        </sc-for>
+        <div style="color:#6c7072;font-size:12px">Quote date is set to today. Currency stays as quoted.</div>
+        <div style="display:flex;justify-content:flex-end;gap:10px">
+          <button onClick="{{ closeDialog }}" style="height:40px;padding:0 16px;border-radius:10px;border:1px solid #282A2B;background:transparent;color:#C9CDD0;cursor:pointer;white-space:nowrap">Cancel</button>
+          <button onClick="{{ saveQuote }}" style="height:40px;padding:0 18px;border:none;border-radius:10px;background:#B7E44B;color:#111213;font-weight:600;cursor:pointer;white-space:nowrap">Save quote</button>
+        </div>
+      </div>
+    </div>
+  </sc-if>
+  <sc-if value="{{ dlgDelete }}" hint-placeholder-val="{{ false }}">
+    <div onClick="{{ closeDialog }}" style="position:fixed;inset:0;background:rgba(0,0,0,.65);z-index:60;display:grid;place-items:center;padding:20px">
+      <div role="alertdialog" aria-modal="true" aria-label="Delete product" onClick="{{ stop }}" style="width:100%;max-width:420px;background:#18191A;border:1px solid #4a2a27;border-radius:18px;padding:24px;display:flex;flex-direction:column;gap:14px;animation:phIn 220ms ease both;box-shadow:0 24px 64px rgba(0,0,0,.5)">
+        <div style="width:44px;height:44px;border-radius:12px;background:rgba(240,113,103,.12);color:#F07167;display:grid;place-items:center">{{ iconTrash }}</div>
+        <div style="font-weight:600;font-size:17px">Delete this product?</div>
+        <div style="color:#9A9D9F;line-height:1.5">{{ sel.title }} and its supplier quotes, scenarios and evidence will be removed from this workspace. This can’t be undone.</div>
+        <div style="display:flex;justify-content:flex-end;gap:10px">
+          <button onClick="{{ closeDialog }}" style="height:40px;padding:0 16px;border-radius:10px;border:1px solid #282A2B;background:transparent;color:#C9CDD0;cursor:pointer;white-space:nowrap">Cancel</button>
+          <button onClick="{{ confirmDelete }}" style="height:40px;padding:0 18px;border:none;border-radius:10px;background:#F07167;color:#111213;font-weight:600;cursor:pointer;white-space:nowrap">Delete product</button>
+        </div>
+      </div>
+    </div>
+  </sc-if>
+</div>
+</sc-if>
+</div>
+</x-dc>
+<script type="text/x-dc" data-dc-script data-props="{&quot;startScreen&quot;:{&quot;editor&quot;:&quot;enum&quot;,&quot;options&quot;:[&quot;signin&quot;,&quot;onboarding&quot;,&quot;dashboard&quot;,&quot;research&quot;,&quot;detail&quot;,&quot;collections&quot;,&quot;compare&quot;,&quot;suppliers&quot;,&quot;calculator&quot;,&quot;ai&quot;,&quot;reports&quot;,&quot;integrations&quot;,&quot;settings&quot;],&quot;default&quot;:&quot;signin&quot;,&quot;tsType&quot;:&quot;string&quot;},&quot;previewState&quot;:{&quot;editor&quot;:&quot;enum&quot;,&quot;options&quot;:[&quot;none&quot;,&quot;loading&quot;,&quot;empty&quot;,&quot;permission&quot;,&quot;error&quot;],&quot;default&quot;:&quot;none&quot;,&quot;tsType&quot;:&quot;string&quot;,&quot;section&quot;:&quot;UI states&quot;}}">
+class Component extends DCLogic {
+  state = {
+    screen: this.props.startScreen ?? 'signin',
+    collapsed: false,
+    filter: 'ALL',
+    input: '',
+    selId: 1,
+    toast: '',
+    showBreakdown: true,
+    range: 8, series: 'saved', target: 15, hoverBar: null, catFilter: null, dismissed: [],
+    loading: false, narrow: false, drawer: false, dialog: null, collId: 'q1', obStep: 0, hoverWeek: null,
+    quote: { platform: 'Alibaba', supplier: '', cost: '', moq: '', lead: '' },
+    exportOn: [true, true, true, true],
+    extraCollections: 0,
+    calc: { price: '89', unit: '3.20', fx: '3.75', prep: '1.50', freight: '4.00', customs: '2.10', referral: '15', fba: '12.50', ads: '6.00', returns: '3' },
+    products: [
+      { id: 1, title: 'Stainless steel water bottle 1L', asin: 'B0C1XK7Q2M', category: 'Sports & Outdoors', brand: 'Unbranded', status: 'SHORTLISTED', price: 89, priceProv: 'USER_ENTERED', rating: 4.4, ratingProv: 'USER_ENTERED', reviews: 1240, rank: null, weight: '0.42 kg', captured: '28 Oct 2026', margin: null, notes: 'Strong review count. Check lid leak complaints in top reviews.' },
+      { id: 2, title: 'Silicone kitchen utensil set, 12 pc', asin: 'B0B8HT3LZ1', category: 'Home & Kitchen', brand: null, status: 'RESEARCHING', price: 119, priceProv: 'STALE', rating: 4.2, ratingProv: 'STALE', reviews: 610, rank: null, weight: '0.95 kg', captured: '12 Sep 2026', margin: 14.1, notes: '' },
+      { id: 3, title: 'Magnetic car phone holder', asin: 'B09ZQW4M7P', category: 'Electronics', brand: null, status: 'SHORTLISTED', price: 59, priceProv: 'USER_ENTERED', rating: 4.1, ratingProv: 'USER_ENTERED', reviews: 2030, rank: null, weight: '0.12 kg', captured: '27 Oct 2026', margin: 18.9, notes: 'Small and light; low FBA tier.' },
+      { id: 4, title: 'Foldable travel prayer mat', asin: 'B0CJ7R2V9D', category: 'Home & Kitchen', brand: null, status: 'NEW', price: null, priceProv: 'MISSING', rating: null, ratingProv: 'MISSING', reviews: null, rank: null, weight: null, captured: '30 Oct 2026', margin: null, notes: '' },
+      { id: 5, title: 'Kids LED night light', asin: 'B0BX5N8K3T', category: 'Baby', brand: null, status: 'REJECTED', price: 45, priceProv: 'USER_ENTERED', rating: 3.8, ratingProv: 'USER_ENTERED', reviews: 320, rank: null, weight: '0.20 kg', captured: '15 Oct 2026', margin: 4.2, notes: 'Margin too thin after FBA fee.' },
+      { id: 6, title: 'Resistance bands set, 5 levels', asin: 'B0C3PL6W1E', category: 'Sports & Outdoors', brand: null, status: 'RESEARCHING', price: 79, priceProv: 'USER_ENTERED', rating: 4.5, ratingProv: 'USER_ENTERED', reviews: 870, rank: null, weight: '0.35 kg', captured: '29 Oct 2026', margin: 19.5, notes: '' }
+    ]
+  };
+
+  offers = [
+    { pid: 1, platform: 'Alibaba', supplier: 'Ningbo Homeware Co.', cost: 'USD 3.20', moq: '500', lead: '25 days', date: '24 Oct 2026', prov: 'USER_ENTERED' },
+    { pid: 1, platform: 'Made-in-China', supplier: 'Yongkang Drinkware Ltd.', cost: 'USD 2.95', moq: '1,000', lead: '30 days', date: '21 Oct 2026', prov: 'USER_ENTERED' },
+    { pid: 1, platform: 'AliExpress', supplier: 'HomeGo Store', cost: 'USD 4.80', moq: '1', lead: '12 days', date: '26 Oct 2026', prov: 'USER_ENTERED' },
+    { pid: 3, platform: 'Alibaba', supplier: 'Shenzhen Mount Tech', cost: 'USD 1.85', moq: '300', lead: '20 days', date: '19 Oct 2026', prov: 'USER_ENTERED' },
+    { pid: 2, platform: 'Made-in-China', supplier: 'Yangjiang Kitchen Co.', cost: 'USD 5.40', moq: '200', lead: '28 days', date: '10 Sep 2026', prov: 'STALE' },
+    { pid: 6, platform: 'Alibaba', supplier: 'Danyang Fitness Goods', cost: 'USD 2.10', moq: '500', lead: '22 days', date: '27 Oct 2026', prov: 'USER_ENTERED' }
+  ];
+
+  icon(name, size) {
+    if (!Component._Icon) {
+      Component._Icon = function Icon({ name, size }) {
+        const ref = React.useRef(null);
+        React.useEffect(() => {
+          let t;
+          const draw = () => {
+            const L = window.lucide;
+            if (!L || !L.icons || !ref.current) { t = setTimeout(draw, 120); return; }
+            const node = L.icons[name];
+            if (!node) return;
+            const el = L.createElement(node);
+            el.setAttribute('width', size || 18); el.setAttribute('height', size || 18); el.setAttribute('stroke-width', '1.75');
+            ref.current.replaceChildren(el);
+          };
+          draw();
+          return () => clearTimeout(t);
+        }, [name, size]);
+        return React.createElement('span', { ref, 'aria-hidden': true, style: { display: 'inline-flex', width: size || 18, height: size || 18 } });
+      };
+    }
+    return React.createElement(Component._Icon, { name, size });
+  }
+  prov(p) {
+    return ({
+      VERIFIED: { label: 'Verified', bg: 'rgba(183,228,75,.14)', fg: '#B7E44B' },
+      USER_ENTERED: { label: 'User entered', bg: '#232628', fg: '#C9CDD0' },
+      ESTIMATED: { label: 'Estimated', bg: 'rgba(233,180,76,.14)', fg: '#E9B44C' },
+      MISSING: { label: 'Missing', bg: 'rgba(240,113,103,.12)', fg: '#F07167' },
+      STALE: { label: 'Stale', bg: 'rgba(233,180,76,.08)', fg: '#C9A35A' }
+    })[p];
+  }
+  statusStyle(s) {
+    return ({
+      NEW: { bg: '#232526', fg: '#C9CDD0' },
+      RESEARCHING: { bg: 'rgba(233,180,76,.14)', fg: '#E9B44C' },
+      SHORTLISTED: { bg: 'rgba(183,228,75,.14)', fg: '#B7E44B' },
+      REJECTED: { bg: 'rgba(240,113,103,.12)', fg: '#F07167' }
+    })[s];
+  }
+  flash(msg) {
+    this.setState({ toast: msg });
+    clearTimeout(this._t);
+    this._t = setTimeout(() => this.setState({ toast: '' }), 4000);
+  }
+  componentDidMount() {
+    this._onResize = () => { const n = window.innerWidth < 900, w = window.innerWidth >= 1100; if (n !== this.state.narrow || w !== this.state.wide) this.setState({ narrow: n, wide: w, drawer: false }); };
+    this._onResize();
+    window.addEventListener('resize', this._onResize);
+    this._onKey = e => { if (e.key === 'Escape') this.setState({ dialog: null, drawer: false }); };
+    window.addEventListener('keydown', this._onKey);
+  }
+  componentDidUpdate(pp, ps) {
+    const on = s => s.screen === 'dashboard' && !s.loading;
+    if (on(this.state) && !on(ps)) this.runCount();
+  }
+  runCount() {
+    if (window.matchMedia && window.matchMedia('(prefers-reduced-motion: reduce)').matches) return this.setState({ countT: 1 });
+    cancelAnimationFrame(this._raf);
+    const t0 = performance.now(), D = 1100;
+    const step = now => { const t = Math.min(1, (now - t0) / D); this.setState({ countT: t }); if (t < 1) this._raf = requestAnimationFrame(step); };
+    this.setState({ countT: 0 });
+    this._raf = requestAnimationFrame(step);
+  }
+  componentWillUnmount() { clearTimeout(this._s1); clearTimeout(this._s2); clearTimeout(this._s3); cancelAnimationFrame(this._raf); clearTimeout(this._t); clearTimeout(this._lt); clearTimeout(this._pt); window.removeEventListener('resize', this._onResize); window.removeEventListener('keydown', this._onKey); }
+  nav(k, extra) {
+    clearTimeout(this._lt);
+    this.setState({ screen: k, loading: true, drawer: false, ...(extra || {}) });
+    this._lt = setTimeout(() => this.setState({ loading: false }), 420);
+  }
+
+  compute() {
+    const c = this.state.calc;
+    const labels = { price: 'selling price', unit: 'unit cost', fx: 'FX rate', prep: 'packaging/prep', freight: 'freight', customs: 'customs', referral: 'referral fee', fba: 'FBA fee', ads: 'advertising', returns: 'returns allowance' };
+    const missing = Object.keys(labels).filter(k => c[k].trim() === '' || isNaN(parseFloat(c[k])));
+    if (missing.length) return { ok: false, missing: missing.map(k => labels[k]) };
+    const n = k => parseFloat(c[k]);
+    const net = n('price') / 1.15, sourcing = n('unit') * n('fx');
+    const landed = sourcing + n('prep') + n('freight') + n('customs');
+    const referral = n('referral') / 100 * n('price'), returns = n('returns') / 100 * net;
+    const fees = referral + n('fba') + n('ads') + returns;
+    const profit = net - landed - fees;
+    const denom = (1 - n('returns') / 100) / 1.15 - n('referral') / 100;
+    const be = denom > 0 ? (landed + n('fba') + n('ads')) / denom : null;
+    return { ok: true, n, net, sourcing, landed, referral, returns, fees, profit, margin: profit / net * 100, roi: profit / landed * 100, be };
+  }
+
+  renderVals() {
+    const S = this.state;
+    const go = s => () => this.nav(s);
+    const obSteps = ['Account', 'Workspace', 'First product'];
+    const ob = obSteps.map((l, i) => ({ label: l, n: i + 1, bg: i <= S.obStep ? '#B7E44B' : '#232526', fg: i <= S.obStep ? '#111213' : '#9A9D9F', lineBg: i < S.obStep ? '#B7E44B' : '#282A2B', showLine: i < obSteps.length - 1 }));
+    const f2 = x => x.toFixed(2);
+    const calc = this.compute();
+    const products = S.products.map(p => p.id === 1 ? { ...p, margin: calc.ok ? +calc.margin.toFixed(1) : null } : p);
+    const activeKey = S.screen === 'detail' ? 'research' : S.screen;
+    const navDefs = [['dashboard', 'Dashboard', 'LayoutDashboard'], ['research', 'Product Research', 'Search'], ['collections', 'Collections', 'FolderOpen'], ['compare', 'Compare Products', 'Columns3'], ['suppliers', 'Suppliers', 'Factory'], ['calculator', 'Profit Calculator', 'Calculator'], ['ai', 'AI Insights', 'Sparkles'], ['reports', 'Reports', 'FileText'], ['integrations', 'Integrations', 'Plug'], ['settings', 'Settings', 'Settings']];
+    const nav = navDefs.map(([k, l, ic]) => {
+      const a = k === activeKey || (k === 'collections' && S.screen === 'collection');
+      return { label: l, icon: this.icon(ic, 18), onClick: () => this.nav(k), bg: a ? '#B7E44B' : 'transparent', fg: a ? '#111213' : '#9A9D9F', numFg: a ? '#111213' : '#7c8083' };
+    });
+    const heads = {
+      dashboard: ['Overview', 'Product Hunting Dashboard', 'Workspace-scoped counts and estimates from saved research records.'],
+      research: ['Research', 'Product Research', 'Save amazon.sa URLs or ASINs, track status, and see where every value came from.'],
+      detail: ['Research / Product', 'Product record', 'Each field shows its provenance and capture date. Verified requires evidence.'],
+      collection: ['Collections / Detail', 'Collection', 'Products grouped for review, with status and estimated margin.'],
+      collections: ['Organise', 'Collections', 'Group saved products for review. Archived collections stay searchable.'],
+      compare: ['Analyse', 'Compare Products', 'Side-by-side view of researching and shortlisted products.'],
+      suppliers: ['Sourcing', 'Suppliers', 'Dated quotes from Alibaba, Made-in-China and AliExpress, kept in their original currency.'],
+      calculator: ['Analyse', 'Profit Calculator', 'Per-unit estimate with every assumption and formula visible.'],
+      ai: ['Assist', 'AI Insights', 'Summaries and explanations grounded in your stored records.'],
+      reports: ['Share', 'Reports', 'Export saved research with source dates and assumptions included.'],
+      integrations: ['Connect', 'Integrations', 'Data sources are only used once authorised and confirmed working.'],
+      settings: ['Admin', 'Settings', 'Workspace, members and release notices.']
+    }[S.screen] || ['', '', ''];
+
+    const counts = st => products.filter(p => p.status === st).length;
+    const rowsAll = products.map(p => {
+      const pv = this.prov(p.priceProv);
+      return { ...p, open: () => this.setState({ selId: p.id, screen: 'detail' }), st: this.statusStyle(p.status), pv, categoryLabel: p.category || 'Category missing', priceLabel: p.price != null ? 'SAR ' + f2(p.price) : '—', marginLabel: p.margin != null ? p.margin.toFixed(1) + '%' : 'No scenario', marginFg: p.margin == null ? '#6c7072' : p.margin >= 15 ? '#B7E44B' : '#F6F7F8' };
+    });
+    const rows = rowsAll.filter(p => (S.filter === 'ALL' || p.status === S.filter) && (!S.catFilter || (p.category || 'Uncategorised') === S.catFilter));
+    const filters = ['ALL', 'NEW', 'RESEARCHING', 'SHORTLISTED', 'REJECTED'].map(k => {
+      const a = S.filter === k;
+      return { label: k === 'ALL' ? 'All' : k[0] + k.slice(1).toLowerCase(), count: k === 'ALL' ? products.length : counts(k), onClick: () => this.setState({ filter: k }), bg: a ? '#F8F9FA' : 'transparent', fg: a ? '#111213' : '#C9CDD0', border: a ? '#F8F9FA' : '#282A2B' };
+    });
+
+    const withMargin = products.filter(p => p.margin != null);
+    const ease = t => 1 - Math.pow(1 - t, 3);
+    const tCount = ease(S.countT == null ? 1 : S.countT);
+    const tgt = S.target;
+    const chart = withMargin.map(p => {
+      const ok = p.margin >= tgt, hov = S.hoverBar === p.id, other = S.hoverBar != null && !hov;
+      const profit = p.price != null ? p.price / 1.15 * p.margin / 100 : null;
+      return { name: p.title.split(',')[0].replace('Stainless steel ', ''), full: p.title, label: p.margin.toFixed(1) + '%', h: Math.max(4, p.margin / 35 * 100) + '%',
+        bg: ok ? '#B7E44B' : '#3a3d3f', fg: ok ? '#B7E44B' : '#9A9D9F', shadow: hov && ok ? '0 0 24px rgba(183,228,75,.45)' : 'none', dim: other ? 0.45 : 1, isHover: hov,
+        tip: (p.price != null ? 'SAR ' + f2(p.price) + ' · ' : '') + (profit != null ? '≈ SAR ' + f2(profit) + ' profit/unit' : 'price missing'),
+        aria: p.title + ', estimated margin ' + p.margin.toFixed(1) + '%. Open record.',
+        enter: () => this.setState({ hoverBar: p.id }), leave: () => this.setState({ hoverBar: null }), open: () => this.nav('detail', { selId: p.id, hoverBar: null }) };
+    });
+    const meet = withMargin.filter(p => p.margin >= tgt).length;
+    const targetSummary = meet + ' of ' + withMargin.length + ' meet target';
+    const targetY = (tgt / 35 * 100) + '%';
+    const saved = products.length;
+    const funnelDefs = [['Saved', saved, '#F6F7F8'], ['Analysed', withMargin.length, '#C9CDD0'], ['Shortlisted', counts('SHORTLISTED'), '#B7E44B'], ['Approved', 0, '#B7E44B']];
+    const funnelGo = ['ALL', 'ALL', 'SHORTLISTED', 'ALL'];
+    const funnel = funnelDefs.map(([l, c, bg], i) => ({ label: l, count: c, w: (saved ? c / saved * 100 : 0) + '%', bg, delay: 500 + i * 120 + 'ms', conv: i === 0 ? '' : (saved ? Math.round(c / saved * 100) : 0) + '%', onClick: () => i === 1 ? this.nav('compare') : this.nav('research', { filter: funnelGo[i], catFilter: null }) }));
+    const catMap = {};
+    products.forEach(p => { const k = p.category || 'Uncategorised'; catMap[k] = (catMap[k] || 0) + 1; });
+    const catMax = Math.max(...Object.values(catMap));
+    const categories = Object.entries(catMap).sort((a, b) => b[1] - a[1]).map(([name, count], i) => ({ name, count, w: count / catMax * 100 + '%', delay: 600 + i * 110 + 'ms', onClick: () => this.nav('research', { filter: 'ALL', catFilter: name }) }));
+    const metrics = [
+      { label: 'Saved products', value: saved, note: 'All statuses', ic: 'Package' },
+      { label: 'Researching', value: counts('RESEARCHING'), note: 'In progress', ic: 'Search' },
+      { label: 'Shortlisted', value: counts('SHORTLISTED'), note: 'Ready for supplier review', ic: 'Star', hi: true },
+      { label: 'Collections', value: 3 + S.extraCollections, note: '1 archived', ic: 'FolderOpen' }
+    ].map((m, i) => {
+      const go2 = [() => this.nav('research', { filter: 'ALL', catFilter: null }), () => this.nav('research', { filter: 'RESEARCHING', catFilter: null }), () => this.nav('research', { filter: 'SHORTLISTED', catFilter: null }), () => this.nav('collections')][i];
+      return { ...m, onClick: go2, onKey: e => { if (e.key === 'Enter' || e.key === ' ') { e.preventDefault(); go2(); } }, cta: 'View', arrow: this.icon('ArrowUpRight', 14), aria: m.label + ': ' + m.value + '. View' };
+    }).map((m, i) => ({ ...m, shown: Math.round(m.value * tCount), glowAnim: m.hi ? ',phGlow 3.6s ease-in-out 900ms infinite' : '', icon: this.icon(m.ic, 16), delay: i * 50 + 'ms', bg: m.hi ? '#B7E44B' : '#18191A', border: m.hi ? '#B7E44B' : '#282A2B', fg: m.hi ? '#111213' : '#F6F7F8', labelFg: m.hi ? '#2c3a10' : '#9A9D9F', iconBg: m.hi ? 'rgba(17,18,19,.12)' : '#232526' }));
+    const allWeeks = [['11 Aug', 0, 0], ['18 Aug', 1, 0], ['25 Aug', 0, 1], ['1 Sep', 1, 0], ['8 Sep', 1, 1], ['15 Sep', 0, 1], ['22 Sep', 1, 0], ['29 Sep', 0, 0], ['6 Oct', 1, 1], ['13 Oct', 1, 0], ['20 Oct', 2, 3], ['27 Oct', Math.max(0, products.length - 4), this.offers.length - 4]];
+    const si = S.series === 'quotes' ? 2 : 1;
+    const weeks = allWeeks.slice(-S.range).map(w => [w[0], w[si]]);
+    const seriesBtns = [['saved', 'Saved'], ['quotes', 'Quotes']].map(([k, l]) => ({ label: l, on: S.series === k, onClick: () => this.setState({ series: k, hoverWeek: null }), bg: S.series === k ? '#B7E44B' : 'transparent', fg: S.series === k ? '#111213' : '#9A9D9F' }));
+    const rangeBtns = [4, 8, 12].map(n => ({ label: n + 'W', on: S.range === n, onClick: () => this.setState({ range: n, hoverWeek: null }), bg: S.range === n ? '#F8F9FA' : 'transparent', fg: S.range === n ? '#111213' : '#9A9D9F' }));
+    const trendCaption = (S.series === 'quotes' ? 'supplier quotes added' : 'products saved') + ' in the last ' + S.range + ' weeks';
+    const wMax = Math.max(3, ...weeks.map(w => w[1]));
+    const pt = (w, i) => [(i + 0.5) / weeks.length * 600, 180 - w[1] / wMax * 150];
+    const pts = weeks.map(pt);
+    const trendLine = pts.map((p, i) => (i ? 'L' : 'M') + p[0].toFixed(1) + ' ' + p[1].toFixed(1)).join(' ');
+    const trendArea = trendLine + ' L' + pts[pts.length - 1][0].toFixed(1) + ' 200 L' + pts[0][0].toFixed(1) + ' 200 Z';
+    const hw = S.hoverWeek;
+    const trendCols = weeks.map((w, i) => ({ label: w[0], onEnter: () => this.setState({ hoverWeek: i }), onLeave: () => this.setState({ hoverWeek: null }) }));
+    const trendTip = hw == null ? null : { left: ((hw + 0.5) / weeks.length * 100) + '%', top: (pts[hw][1] / 200 * 100) + '%', text: weeks[hw][1] + (S.series === 'quotes' ? ' quotes' : ' saved'), week: 'Week of ' + weeks[hw][0] };
+    const trendTotal = Math.round(weeks.reduce((a, w) => a + w[1], 0) * tCount);
+    const trendLast = { left: (pts[pts.length - 1][0] / 600 * 100) + '%', top: (pts[pts.length - 1][1] / 200 * 100) + '%' };
+    const insightsRaw = [
+      { text: 'Two shortlisted products have estimated margins above 15% under current assumptions. Both prices are user-entered and not yet verified.', source: 'From 2 product records · 2 scenarios' },
+      { text: 'Silicone utensil set data is 7 weeks old. Refresh price and supplier quote before comparing.', source: 'Captured 12 Sep 2026 · marked stale' },
+      { text: 'Foldable prayer mat has no price, rating or supplier quote yet, so it cannot be evaluated.', source: 'From 1 product record' }
+    ];
+
+    const insActs = [
+      { dot: '#B7E44B', actLabel: 'Compare them', act: () => this.nav('compare') },
+      { dot: '#E9B44C', actLabel: 'Open record', act: () => this.nav('detail', { selId: 2 }) },
+      { dot: '#F07167', actLabel: 'Add details', act: () => this.nav('detail', { selId: 4 }) }
+    ];
+    const insights = insightsRaw.map((x, i) => ({ ...x, ...insActs[i], idx: i })).filter(x => !S.dismissed.includes(x.idx)).map((x, i) => ({ ...x, delay: 800 + i * 140 + 'ms', dismiss: () => this.setState({ dismissed: [...this.state.dismissed, x.idx] }) }));
+    const sel = products.find(p => p.id === S.selId) || products[0];
+    const fv = (label, v, p) => ({ label, value: v == null || v === '' ? 'Not available' : String(v), fg: v == null || v === '' ? '#6c7072' : '#F6F7F8', pv: this.prov(v == null || v === '' ? 'MISSING' : p) });
+    const selFields = [
+      fv('ASIN', sel.asin, 'USER_ENTERED'), fv('Category', sel.category, 'USER_ENTERED'), fv('Brand', sel.brand, 'USER_ENTERED'),
+      fv('Price', sel.price != null ? 'SAR ' + f2(sel.price) : null, sel.priceProv), fv('Rating', sel.rating, sel.ratingProv),
+      fv('Reviews', sel.reviews != null ? sel.reviews.toLocaleString() : null, sel.ratingProv), fv('Sales rank', sel.rank, 'USER_ENTERED'),
+      fv('Weight', sel.weight, 'USER_ENTERED'), fv('Captured', sel.captured, 'USER_ENTERED')
+    ];
+    const selOffers = this.offers.filter(o => o.pid === sel.id);
+    const statusBtns = ['NEW', 'RESEARCHING', 'SHORTLISTED', 'REJECTED'].map(st => {
+      const a = sel.status === st, ss = this.statusStyle(st);
+      return { label: st, onClick: () => this.setState({ products: this.state.products.map(p => p.id === sel.id ? { ...p, status: st } : p) }), bg: a ? ss.bg : 'transparent', fg: a ? ss.fg : '#6c7072', border: a ? ss.fg : '#282A2B' };
+    });
+
+    const collDefs = [
+      { id: 'q1', name: 'Q1 Shortlist', ids: products.filter(p => p.status === 'SHORTLISTED').map(p => p.id), updated: '28 Oct', state: 'Active' },
+      { id: 'ram', name: 'Ramadan gifting', ids: [4, 1], updated: '30 Oct', state: 'Active' },
+      { id: 'u60', name: 'Under SAR 60', ids: [3, 5], updated: '27 Oct', state: 'Active' },
+      ...Array.from({ length: S.extraCollections }, (_, i) => ({ id: 'new' + i, name: 'Untitled collection ' + (i + 1), ids: [], updated: 'just now', state: 'Active' })),
+      { id: 'rej', name: 'Rejected — kitchen', ids: [5], updated: '15 Oct', state: 'Archived' }
+    ].map(c => ({ ...c, ids: c.ids.filter(id => products.some(p => p.id === id)) }));
+    const collections = collDefs.map(c => ({ ...c, count: c.ids.length, opacity: c.state === 'Archived' ? 0.55 : 1, thumbs: Array.from({ length: Math.min(3, c.ids.length) }), open: () => this.nav('collection', { collId: c.id }) }));
+    const coll = collDefs.find(c => c.id === S.collId) || collDefs[0];
+    const collItems = rowsAll.filter(p => coll.ids.includes(p.id));
+
+    const cmp = products.filter(p => p.status === 'SHORTLISTED' || p.status === 'RESEARCHING').slice(0, 3);
+    const best = p => { const o = this.offers.filter(x => x.pid === p.id).sort((a, b) => parseFloat(a.cost.slice(4)) - parseFloat(b.cost.slice(4)))[0]; return o ? { v: o.cost + ' · MOQ ' + o.moq, p: o.prov } : { v: null }; };
+    const cell = (v, p) => ({ v: v == null ? '—' : String(v), fg: v == null ? '#6c7072' : '#F6F7F8', pv: this.prov(v == null ? 'MISSING' : p) });
+    const cmpRows = [
+      ['Price', p => cell(p.price != null ? 'SAR ' + f2(p.price) : null, p.priceProv)],
+      ['Rating', p => cell(p.rating, p.ratingProv)],
+      ['Reviews', p => cell(p.reviews != null ? p.reviews.toLocaleString() : null, p.ratingProv)],
+      ['Sales rank', p => cell(p.rank, 'USER_ENTERED')],
+      ['Weight', p => cell(p.weight, 'USER_ENTERED')],
+      ['Best quote', p => { const b = best(p); return cell(b.v, b.p); }],
+      ['Est. margin', p => cell(p.margin != null ? p.margin.toFixed(1) + '%' : null, 'ESTIMATED')],
+      ['Captured', p => cell(p.captured, p.priceProv === 'STALE' ? 'STALE' : 'USER_ENTERED')]
+    ].map(([label, fn]) => ({ label, cells: cmp.map(fn) }));
+
+    const pTitle = id => (products.find(p => p.id === id) || {}).title;
+    const offers = this.offers.map(o => ({ ...o, productTitle: pTitle(o.pid), pv: this.prov(o.prov) }));
+    const platformStats = ['Alibaba', 'Made-in-China', 'AliExpress'].map(name => ({ name, count: this.offers.filter(o => o.platform === name).length, note: name === 'AliExpress' ? 'Retail pricing, low MOQ' : 'Wholesale quotes' }));
+
+    const c = S.calc;
+    const field = (key, label, unit, prov) => {
+      const empty = c[key].trim() === '' || isNaN(parseFloat(c[key]));
+      return { label, unit, value: c[key], pv: this.prov(empty ? 'MISSING' : prov), border: empty ? '#7a3a34' : '#282A2B', onChange: e => this.setState({ calc: { ...this.state.calc, [key]: e.target.value } }) };
+    };
+    const calcGroups = [
+      { name: 'Price & sourcing', fields: [field('price', 'Selling price', 'SAR incl. VAT', 'USER_ENTERED'), field('unit', 'Supplier unit cost', 'USD', 'USER_ENTERED'), field('fx', 'USD → SAR rate', 'rate', 'USER_ENTERED')] },
+      { name: 'Landed cost', fields: [field('prep', 'Packaging & prep', 'SAR / unit', 'USER_ENTERED'), field('freight', 'Allocated freight', 'SAR / unit', 'ESTIMATED'), field('customs', 'Import & customs', 'SAR / unit', 'ESTIMATED')] },
+      { name: 'Marketplace', fields: [field('referral', 'Referral fee', '%', 'USER_ENTERED'), field('fba', 'FBA fulfilment fee', 'SAR / unit', 'USER_ENTERED'), field('ads', 'Advertising', 'SAR / unit', 'ESTIMATED'), field('returns', 'Returns allowance', '% of net', 'ESTIMATED')] }
+    ];
+    let results = [], breakdown = [], calcMargin = '—';
+    if (calc.ok) {
+      const n = calc.n;
+      calcMargin = calc.margin.toFixed(1) + '%';
+      const pos = calc.profit >= 0 ? '#B7E44B' : '#F07167';
+      results = [
+        { label: 'Net profit / unit', value: 'SAR ' + f2(calc.profit), fg: pos, basis: 'Estimated' },
+        { label: 'Margin', value: calc.margin.toFixed(1) + '%', fg: pos, basis: 'of net sales excl. VAT' },
+        { label: 'ROI', value: calc.roi.toFixed(0) + '%', fg: '#F6F7F8', basis: 'on landed cost' },
+        { label: 'Break-even price', value: calc.be != null ? 'SAR ' + f2(calc.be) : 'n/a', fg: '#F6F7F8', basis: 'incl. VAT' }
+      ];
+      const row = (label, v, formula, strong) => ({ label, v: 'SAR ' + f2(v), formula, labelFg: strong ? '#F6F7F8' : '#C9CDD0', weight: strong ? 600 : 400 });
+      breakdown = [
+        row('Net sales (excl. 15% VAT)', calc.net, f2(n('price')) + ' ÷ 1.15', true),
+        row('Sourcing', calc.sourcing, f2(n('unit')) + ' USD × ' + n('fx')),
+        row('Landed cost', calc.landed, 'sourcing + prep + freight + customs', true),
+        row('Referral fee', calc.referral, n('referral') + '% × ' + f2(n('price'))),
+        row('FBA fulfilment', n('fba'), 'per unit'),
+        row('Advertising', n('ads'), 'per unit'),
+        row('Returns allowance', calc.returns, n('returns') + '% × net sales'),
+        row('Net profit', calc.profit, 'net sales − landed − marketplace', true)
+      ];
+    }
+
+    const exportLabels = ['Product records', 'Supplier offers', 'Profit scenarios', 'Include source dates and assumptions'];
+    const exportOpts = exportLabels.map((label, i) => ({ label, on: S.exportOn[i], toggle: () => this.setState({ exportOn: this.state.exportOn.map((v, j) => j === i ? !v : v) }) }));
+    const ok = { bg: 'rgba(183,228,75,.14)', fg: '#B7E44B' }, no = { bg: '#232526', fg: '#9A9D9F' };
+    const integrations = [
+      { name: 'Amazon Selling Partner API', status: 'Not connected', ...no, desc: 'Requires seller authorisation. Confirm amazon.sa marketplace coverage and permitted fields before enabling.', action: 'Review access' },
+      { name: 'Alibaba', status: 'Not connected', ...no, desc: 'Quotes are entered manually until an approved integration is available.', action: 'Check availability' },
+      { name: 'Made-in-China', status: 'Not connected', ...no, desc: 'Quotes are entered manually until an approved integration is available.', action: 'Check availability' },
+      { name: 'AliExpress', status: 'Not connected', ...no, desc: 'Quotes are entered manually until an approved integration is available.', action: 'Check availability' },
+      { name: 'Supabase', status: 'Connected', ...ok, desc: 'Auth and PostgreSQL with row-level security on all workspace tables.', action: 'View status' },
+      { name: 'AI service', status: 'Connected', ...ok, desc: 'Reads stored records only. Cannot fetch URLs, contact suppliers or edit data.', action: 'View permissions' }
+    ];
+    const members = [
+      { initials: 'MA', name: 'Workspace owner', email: 'owner@example.com', role: 'OWNER' },
+      { initials: 'SK', name: 'Invited analyst', email: 'analyst@example.com', role: 'ANALYST · pending' }
+    ];
+    const releases = [
+      { title: 'Supplier quote currencies', date: '30 Oct 2026', body: 'Quotes now keep their original currency and the conversion rate used.' },
+      { title: 'Stale data labels', date: '18 Oct 2026', body: 'Fields older than 30 days are marked stale across research and compare.' },
+      { title: 'CSV export', date: '02 Oct 2026', body: 'Export products, offers and scenarios with source dates.' }
+    ];
+
+    const onSave = () => {
+      const v = this.state.input.trim();
+      const m = v.match(/(?:\/dp\/|\/gp\/product\/|^)([A-Z0-9]{10})(?:[/?#]|$)/i);
+      if (!m) return this.flash('Enter a valid amazon.sa product URL or 10-character ASIN.');
+      const asin = m[1].toUpperCase();
+      const ex = this.state.products.find(p => p.asin === asin);
+      if (ex) return this.flash('Already saved: ' + ex.title + '.');
+      const id = Date.now();
+      const d = new Date().toLocaleDateString('en-GB', { day: '2-digit', month: 'short', year: 'numeric' });
+      this.setState({ input: '', selId: id, screen: 'detail', products: [{ id, title: 'Untitled product', asin, category: null, brand: null, status: 'NEW', price: null, priceProv: 'MISSING', rating: null, ratingProv: 'MISSING', reviews: null, rank: null, weight: null, captured: d, margin: null, notes: '' }, ...this.state.products] });
+      this.flash('Saved ' + asin + '. No marketplace API connected, so add details manually.');
+    };
+
+    const ps = this.props.previewState ?? 'none';
+    const blocks = {
+      empty: { role: 'status', border: '#282A2B', iconBg: '#232526', iconFg: '#C9CDD0', icon: this.icon('PackageSearch', 24), title: 'No products saved yet', body: 'Paste an amazon.sa URL or ASIN to create your first research record. It saves even without a marketplace connection.', action: 'Add first product', onClick: () => this.nav('research') },
+      permission: { role: 'alert', border: '#4a2a27', iconBg: 'rgba(240,113,103,.12)', iconFg: '#F07167', icon: this.icon('ShieldX', 24), title: 'You don’t have access to this workspace', body: 'Your account isn’t a member of Riyadh Research, or your role doesn’t allow this page. Ask the workspace owner for an invite.', action: 'Back to my workspaces', onClick: () => this.nav('dashboard') },
+      error: { role: 'alert', border: '#4a2a27', iconBg: 'rgba(240,113,103,.12)', iconFg: '#F07167', icon: this.icon('TriangleAlert', 24), title: 'Couldn’t load research records', body: 'The request timed out. Nothing was changed. Try again, and if it keeps failing check Integrations for service status.', action: 'Try again', onClick: () => this.nav(this.state.screen) }
+    };
+    const stateBlock = blocks[ps] || null;
+    const busy = S.loading || ps === 'loading';
+    const is = k => S.screen === k && !busy && !stateBlock;
+    return {
+      isSignin: S.screen === 'signin', isApp: S.screen !== 'signin' && S.screen !== 'onboarding', isOnboarding: S.screen === 'onboarding',
+      signingIn: !!S.signingIn, flare: !!S.flare, arriving: !!S.arriving, signInLabel: S.signingIn ? 'Signing in…' : 'Sign in',
+      signIn: () => {
+        if (this.state.signingIn) return;
+        const reduce = window.matchMedia && window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+        if (reduce) return this.nav('dashboard');
+        this.setState({ signingIn: true });
+        clearTimeout(this._s1); clearTimeout(this._s2); clearTimeout(this._s3);
+        this._s1 = setTimeout(() => this.setState({ flare: true }), 650);
+        this._s2 = setTimeout(() => { this.setState({ signingIn: false, flare: false, arriving: true, lampOn: false, screen: 'dashboard', loading: false }); }, 1500);
+        this._s3 = setTimeout(() => this.setState({ arriving: false }), 2350);
+      },
+      lampOn: !!S.lampOn, cardHidden: !S.lampOn, cardTab: S.lampOn ? 0 : -1,
+      pullCord: () => { if (this.state.pulling) return; this.setState({ pulling: true }); clearTimeout(this._pt); this._pt = setTimeout(() => this.setState(s => ({ pulling: false, lampOn: !s.lampOn })), 220); },
+      cordLabel: S.lampOn ? 'Pull cord to turn the light off' : 'Pull cord to turn the light on',
+      cordBoxH: S.pulling ? '124px' : '86px',
+      knobBg: S.lampOn ? '#B7E44B' : '#5d6062', knobShadow: S.lampOn ? '0 0 12px rgba(183,228,75,.6)' : 'none',
+      shadeBg: S.lampOn ? 'linear-gradient(#3a3d3f,#2b2d2f)' : 'linear-gradient(#232526,#1a1b1c)',
+      bulbBg: S.lampOn ? '#F4FFD6' : '#232526', bulbShadow: S.lampOn ? '0 0 36px 14px rgba(183,228,75,.55),0 0 120px 40px rgba(183,228,75,.18)' : 'none',
+      roomOpacity: S.lampOn ? 1 : 0,
+      lampHint: S.lampOn ? 'Light’s on' : 'Pull the cord to sign in', hintFg: S.lampOn ? '#6c7072' : '#C9CDD0',
+      cardOpacity: S.lampOn ? 1 : 0.04, cardTx: S.lampOn ? 'none' : 'translateY(24px) scale(.97)', cardFilter: S.lampOn ? 'none' : 'blur(6px)', cardPE: S.lampOn ? 'auto' : 'none',
+      cardBorder: S.lampOn ? '#3d4e1c' : '#282A2B', cardShadow: S.lampOn ? '0 -20px 80px rgba(183,228,75,.10),0 30px 60px rgba(0,0,0,.5)' : 'none',
+      showSkeleton: busy && S.screen !== 'signin' && S.screen !== 'onboarding', stateBlock,
+      ob, ob0: S.obStep === 0, ob1: S.obStep === 1, ob2: S.obStep === 2,
+      goOnboarding: e => { e && e.preventDefault(); this.setState({ screen: 'onboarding', obStep: 0 }); },
+      obBackLabel: S.obStep === 0 ? 'Back to sign in' : 'Back', obNextLabel: S.obStep === 2 ? (S.input.trim() ? 'Save and open workspace' : 'Skip for now') : 'Continue',
+      obBack: () => S.obStep === 0 ? this.setState({ screen: 'signin' }) : this.setState({ obStep: S.obStep - 1 }),
+      obNext: () => { if (S.obStep < 2) return this.setState({ obStep: S.obStep + 1 }); if (S.input.trim()) onSave(); else this.nav('dashboard'); },
+      isDashboard: is('dashboard'), isResearch: is('research'), isDetail: is('detail'), isCollections: is('collections'), isCompare: is('compare'), isSuppliers: is('suppliers'), isCalculator: is('calculator'), isAi: is('ai'), isReports: is('reports'), isIntegrations: is('integrations'), isSettings: is('settings'),
+      goDashboard: go('dashboard'), goSignin: go('signin'), goResearch: go('research'), goAi: go('ai'), goSuppliers: go('suppliers'), goCalculator: go('calculator'),
+      wide: S.wide !== false, narrow: S.narrow, drawerOpen: S.narrow && S.drawer, showSide: !S.narrow || S.drawer,
+      shellCols: S.narrow ? 'minmax(0,1fr)' : 'auto minmax(0,1fr)', sidePos: S.narrow ? 'fixed' : 'sticky',
+      openDrawer: () => this.setState({ drawer: true }), closeDrawer: () => this.setState({ drawer: false }), iconMenu: this.icon('Menu', 18),
+      sideOpen: S.narrow || !S.collapsed, sideW: S.narrow ? '260px' : S.collapsed ? '64px' : '220px', sideToggleLabel: S.collapsed ? 'Expand sidebar' : 'Collapse sidebar', iconLogout: this.icon('LogOut', 16), sideCollapsed: !S.narrow && !!S.collapsed, profileBg: (S.narrow || !S.collapsed) ? '#1e2021' : 'transparent', profileBorder: (S.narrow || !S.collapsed) ? '#282A2B' : 'transparent', sideToggleIcon: this.icon(S.collapsed ? 'PanelLeftOpen' : 'PanelLeftClose', 18),
+      toggleSide: () => this.setState({ collapsed: !this.state.collapsed }),
+      nav, crumb: heads[0], title: heads[1], subtitle: heads[2], toast: S.toast,
+      dlgQuote: S.dialog === 'quote', dlgDelete: S.dialog === 'delete', closeDialog: () => this.setState({ dialog: null }), stop: e => e.stopPropagation(),
+      openQuote: () => this.setState({ dialog: 'quote', quote: { platform: 'Alibaba', supplier: '', cost: '', moq: '', lead: '' } }), openDelete: () => this.setState({ dialog: 'delete' }),
+      iconX: this.icon('X', 18), iconTrash: this.icon('Trash2', 20),
+      platformBtns: ['Alibaba', 'Made-in-China', 'AliExpress'].map(p => { const a = S.quote.platform === p; return { label: p, onClick: () => this.setState({ quote: { ...this.state.quote, platform: p } }), bg: a ? '#F8F9FA' : 'transparent', fg: a ? '#111213' : '#C9CDD0', border: a ? '#F8F9FA' : '#282A2B' }; }),
+      quoteFields: [['supplier', 'Supplier name', 'e.g. Ningbo Homeware Co.'], ['cost', 'Unit cost (USD)', '3.20'], ['moq', 'MOQ', '500'], ['lead', 'Lead time (days)', '25']].map(([k, label, ph]) => ({ label, ph, value: S.quote[k], onChange: e => this.setState({ quote: { ...this.state.quote, [k]: e.target.value } }) })),
+      saveQuote: () => {
+        const q = this.state.quote;
+        if (!q.supplier.trim() || isNaN(parseFloat(q.cost))) return this.flash('Supplier name and a numeric unit cost are required.');
+        const d = new Date().toLocaleDateString('en-GB', { day: '2-digit', month: 'short', year: 'numeric' });
+        this.offers = [{ pid: sel.id, platform: q.platform, supplier: q.supplier.trim(), cost: 'USD ' + parseFloat(q.cost).toFixed(2), moq: q.moq || '—', lead: q.lead ? q.lead + ' days' : '—', date: d, prov: 'USER_ENTERED' }, ...this.offers];
+        this.setState({ dialog: null }); this.flash('Quote saved for ' + sel.title + '.');
+      },
+      confirmDelete: () => { const t = sel.title; this.setState({ dialog: null, products: this.state.products.filter(p => p.id !== sel.id), selId: (this.state.products.find(p => p.id !== sel.id) || {}).id }); this.nav('research'); this.flash('Deleted ' + t + '.'); },
+      seriesBtns, rangeBtns, trendCaption, target: S.target, onTarget: e => this.setState({ target: +e.target.value }), targetSummary, targetY,
+      catFilter: S.catFilter, clearCat: () => this.setState({ catFilter: null }), iconXs: this.icon('X', 14),
+      hasDismissed: S.dismissed.length > 0, dismissedCount: S.dismissed.length, restoreInsights: () => this.setState({ dismissed: [] }),
+      metrics, chart: chart.map((b, i) => ({ ...b, delay: 400 + i * 90 + 'ms', labelDelay: 900 + i * 90 + 'ms' })), trendLast, trendLine, trendArea, trendCols, trendTip, trendTotal, funnel, categories, insights,
+      input: S.input, onInput: e => this.setState({ input: e.target.value }), onInputKey: e => { if (e.key === 'Enter') onSave(); }, onSave, filters, rows,
+      sel: { ...sel, notesLabel: sel.notes || 'No notes yet.' }, selFields, selOffers, selHasOffers: selOffers.length > 0, selNoOffers: selOffers.length === 0, statusBtns,
+      selScenario: sel.margin != null ? 'Base case · estimated margin ' + sel.margin.toFixed(1) + '%' : 'No scenario saved. Required inputs are missing.',
+      isCollection: is('collection'), coll, collItems, collHasItems: collItems.length > 0, collEmpty: collItems.length === 0, goCollections: go('collections'),
+      iconFolder: this.icon('FolderOpen', 22), iconPlugOff: this.icon('Unplug', 16), goIntegrations: go('integrations'), iconTrashSm: this.icon('Trash2', 14),
+      collections, newCollection: () => { this.setState({ extraCollections: this.state.extraCollections + 1 }); this.flash('Collection created.'); },
+      cmpHeads: cmp, cmpRows, offers, platformStats,
+      calcGroups, calcComplete: calc.ok, calcIncomplete: !calc.ok, missingList: calc.ok ? '' : calc.missing.join(', '), results, breakdown, calcMargin,
+      showBreakdown: S.showBreakdown, breakdownLabel: S.showBreakdown ? 'Hide' : 'Show', toggleBreakdown: () => this.setState({ showBreakdown: !this.state.showBreakdown }),
+      exportOpts, onExport: () => this.flash('CSV prepared with ' + this.state.exportOn.filter(Boolean).length + ' sections. Sample only, no file in this prototype.'),
+      integrations, members, releases
+    };
+  }
+}
+</script>
+</body>
+</html>

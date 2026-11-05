@@ -12,6 +12,10 @@ const eslintConfig = defineConfig([
     "out/**",
     "build/**",
     "next-env.d.ts",
+    // Design reference prototype (third-party generated JS, not app code).
+    "context/references/**",
+    "Product Hunting App prototype/**",
+    "design/**",
   ]),
 ]);
 

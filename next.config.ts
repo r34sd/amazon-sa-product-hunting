@@ -1,10 +1,7 @@
 import type { NextConfig } from "next";
 
 const nextConfig: NextConfig = {
-  /* config options here */
-  experimental: {
-    agentFeedback: true,
-  },
+  // experimental.agentFeedback removed: it makes `next dev` rewrite AGENTS.md (Phase 0 audit R5).
   cacheComponents: true,
   partialPrefetching: true,
   reactCompiler: true,

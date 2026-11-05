@@ -44,6 +44,12 @@
   - Tests: 55 unit tests (ASIN parsing, calculator incl. the prototype's figures SAR 23.62 / 30.5% / 121% / SAR 54.94, CSV escaping, export, workspace actions).
   - Verified: `tsc`, lint, 55/55 tests, build (detail routes partially prerendered; sidebar active state streams via Suspense). Chrome: every flow above, CSV contents, unknown-id states, no overflow at 390px on all 11 new routes, no console errors.
   - Still demo-only: nothing persists (refresh resets), no real sign-in, search disabled, adding products to collections not built, AI not connected.
+- [x] Server-component refactor (2026-11-05, branch `refactor/server-components`). Owner: "all pages should be SSR and then we bring in client side interactive components" (PRD §8; project-overview "avoid turning entire pages into client components").
+  - Pages are server components reading `getWorkspace()` (`src/server/workspace-store.ts`, `'use cache'` + `cacheTag("workspace")`). Mutations are Server Actions (`src/server/actions.ts`) that validate with the pure `lib/workspace-actions` and call `updateTag("workspace")`.
+  - Client islands only: sidebar/drawer, metric count-up, activity and profitability charts, insight dismiss, save-product form, add-quote / delete / new-collection dialogs, calculator, sign-in lamp, onboarding steps, toast notifier.
+  - No client JS needed for: research filters (`?status=&category=`), compare selection (`?ids=`), table row links, status changes (server-action forms; verified with a plain no-JS POST), CSV export (GET form → `/reports/export` route handler), reset demo (Settings).
+  - Behaviour change: demo changes now persist on the server (in memory) until "Reset demo data" in Settings or a server restart, instead of resetting on browser refresh.
+  - Verified: `tsc`, lint, 55/55 tests, build; raw server HTML contains page content with no JS; every action in Chrome; CSV route (200 download, 400 on empty selection); no overflow at 390px; no console errors.
 - [ ] 4. Implement authenticated workspaces and RLS
 - [ ] 5. Implement research records and collections
 - [ ] 6. Implement supplier quotes and comparison

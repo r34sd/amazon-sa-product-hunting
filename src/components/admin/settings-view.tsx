@@ -1,4 +1,7 @@
 import { DEMO_USER, DEMO_WORKSPACE } from "@/lib/demo";
+import { cn } from "@/lib/utils";
+import { resetDemoAction } from "@/server/actions";
+import { btn } from "@/components/ui-kit";
 
 const fieldCls = "h-[38px] rounded-[10px] border border-line bg-canvas px-3 text-sm text-ink";
 
@@ -29,6 +32,19 @@ export function SettingsView() {
             <input value={DEMO_WORKSPACE.currency} readOnly className={fieldCls + " font-mono"} />
           </label>
           <p className="text-xs text-faint">Editing workspace settings arrives with saved workspaces.</p>
+        </section>
+        <section aria-labelledby="demo" className="flex flex-col gap-3 rounded-[14px] border border-line bg-panel p-5">
+          <h2 id="demo" className="font-semibold">Demo data</h2>
+          <p className="text-[13px] leading-normal text-dim">
+            Changes you make (saved products, statuses, quotes, collections, deletions) are kept on this server. Reset to
+            restore the original sample records.
+          </p>
+          {/* Plain server-action form: works without client JS. */}
+          <form action={resetDemoAction}>
+            <button type="submit" className={cn(btn.base, btn.outline, "h-9 px-4")}>
+              Reset demo data
+            </button>
+          </form>
         </section>
         <section aria-labelledby="members" className="flex flex-col gap-1 rounded-[14px] border border-line bg-panel p-5">
           <div className="flex items-center justify-between pb-2">

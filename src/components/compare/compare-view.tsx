@@ -1,6 +1,3 @@
-"use client";
-
-import { useState } from "react";
 import Link from "next/link";
 
 import type { Provenance } from "@/lib/domain";
@@ -9,23 +6,31 @@ import { formatDate, formatMoney, formatSar, formatTenthsPct } from "@/lib/forma
 import { capturedProvenance, isStale } from "@/lib/provenance";
 import { cheapestByCurrency, formatWeight, quotesFor, scenarioResultFor } from "@/lib/product-view";
 import { cn } from "@/lib/utils";
-import { useWorkspace } from "@/components/workspace/workspace-provider";
-import { Card, Chip } from "@/components/ui-kit";
+import { getWorkspace } from "@/server/workspace-store";
+import { Card, chipClass } from "@/components/ui-kit";
 import { ProvenanceBadge } from "@/components/data/provenance-badge";
 import { StatusPill } from "@/components/data/status-pill";
 
 const MAX = 3;
 type Cell = { value: string | null; prov: Provenance | null };
 
-/** v2 Compare: side by side, missing and stale values stay visible. */
-export function CompareView() {
-  const { data } = useWorkspace();
+/**
+ * v2 Compare. SERVER COMPONENT: the selection lives in the URL (?ids=a,b,c), so
+ * picking products is plain links and the comparison is rendered on the server.
+ */
+export async function CompareView({ searchParams }: { searchParams: Promise<{ ids?: string | string[] }> }) {
+  const sp = await searchParams;
+  const data = await getWorkspace();
   const candidates = data.products.filter((p) => p.status === "SHORTLISTED" || p.status === "RESEARCHING");
-  const [picked, setPicked] = useState<string[]>(() => candidates.slice(0, MAX).map((p) => p.id));
+  const raw = Array.isArray(sp.ids) ? sp.ids[0] : sp.ids;
+  const requested = raw === undefined ? candidates.slice(0, MAX).map((p) => p.id) : raw.split(",").filter(Boolean);
+  const picked = requested.filter((id, i) => requested.indexOf(id) === i && candidates.some((p) => p.id === id)).slice(0, MAX);
   const cols = picked.map((id) => data.products.find((p) => p.id === id)).filter((p): p is ResearchProduct => !!p);
 
-  const toggle = (id: string) =>
-    setPicked((cur) => (cur.includes(id) ? cur.filter((x) => x !== id) : cur.length < MAX ? [...cur, id] : cur));
+  const toggleHref = (id: string) => {
+    const next = picked.includes(id) ? picked.filter((x) => x !== id) : [...picked, id];
+    return `/compare?ids=${encodeURIComponent(next.join(","))}`;
+  };
 
   const captured = (p: ResearchProduct, v: unknown) => capturedProvenance(v, p.capturedOn, data.asOf);
   const rows: [string, (p: ResearchProduct) => Cell | "status"][] = [
@@ -68,16 +73,21 @@ export function CompareView() {
         <p className="text-xs text-dim" id="compare-pick">
           Choose up to {MAX} researching or shortlisted products ({picked.length} selected).
         </p>
-        <div role="group" aria-labelledby="compare-pick" className="flex flex-wrap gap-2">
+        <nav aria-labelledby="compare-pick" className="flex flex-wrap gap-2">
           {candidates.map((p) => {
             const on = picked.includes(p.id);
-            return (
-              <Chip key={p.id} active={on} disabled={!on && picked.length >= MAX} onClick={() => toggle(p.id)} className="disabled:opacity-40">
+            const full = !on && picked.length >= MAX;
+            return full ? (
+              <span key={p.id} aria-disabled="true" className={chipClass(false, "cursor-not-allowed opacity-40")}>
                 {p.title}
-              </Chip>
+              </span>
+            ) : (
+              <Link key={p.id} href={toggleHref(p.id)} scroll={false} aria-current={on ? "true" : undefined} className={chipClass(on)}>
+                {p.title}
+              </Link>
             );
           })}
-        </div>
+        </nav>
       </div>
 
       {cols.length === 0 ? (

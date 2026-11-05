@@ -1,19 +1,17 @@
-"use client";
-
 import Link from "next/link";
 import { FolderOpen } from "lucide-react";
 
 import { formatTenthsPct } from "@/lib/format";
 import { scenarioResultFor } from "@/lib/product-view";
 import { cn } from "@/lib/utils";
-import { useWorkspace } from "@/components/workspace/workspace-provider";
+import { getWorkspace } from "@/server/workspace-store";
 import { backPillClass, btn } from "@/components/ui-kit";
 import { StatusPill } from "@/components/data/status-pill";
 import { StateBlock } from "@/components/feedback/state-block";
 
-/** v2 collection detail: product cards with status and estimated margin. */
-export function CollectionDetail({ id }: { id: string }) {
-  const { data } = useWorkspace();
+/** v2 collection detail. SERVER COMPONENT (no client JS). */
+export async function CollectionDetail({ id }: { id: string }) {
+  const data = await getWorkspace();
   const coll = data.collections.find((c) => c.id === id);
 
   if (!coll) {

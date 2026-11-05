@@ -1,10 +1,8 @@
-"use client";
-
 import { FlaskConical } from "lucide-react";
 
 import { formatTenthsPct } from "@/lib/format";
 import { quotesFor, scenarioResultFor } from "@/lib/product-view";
-import { useWorkspace } from "@/components/workspace/workspace-provider";
+import { getWorkspace } from "@/server/workspace-store";
 import { Button, Card, fieldClass } from "@/components/ui-kit";
 
 const chip = "rounded-full border border-line px-2.5 py-1 font-mono text-[11px] text-dim";
@@ -16,11 +14,11 @@ const SUGGESTED = [
 ];
 
 /**
- * v2 AI Insights. The assistant is NOT connected: the answer shown is an
+ * v2 AI Insights. SERVER COMPONENT (no client JS). The assistant is NOT connected: the answer shown is an
  * example written by rules from the current demo records, and labelled as such.
  */
-export function AssistantView() {
-  const { data } = useWorkspace();
+export async function AssistantView() {
+  const data = await getWorkspace();
   const ranked = data.products
     .filter((p) => p.status === "SHORTLISTED")
     .map((p) => ({ p, r: scenarioResultFor(data, p.id) }))
@@ -76,15 +74,15 @@ export function AssistantView() {
               <span className={chip}>{quoteCount} supplier quotes</span>
             </div>
           </div>
-          <form onSubmit={(e) => e.preventDefault()} className="flex gap-2.5 border-t border-line-soft pt-4">
+          <div className="flex gap-2.5 border-t border-line-soft pt-4">
             <label className="flex-1">
               <span className="sr-only">Ask about your saved research</span>
               <input disabled placeholder="Ask about your saved research… (available once the assistant is connected)" className={fieldClass + " h-[42px] cursor-not-allowed"} />
             </label>
-            <Button type="submit" disabled className="h-[42px]">
+            <Button disabled className="h-[42px]">
               Ask
             </Button>
-          </form>
+          </div>
         </Card>
         <Card className="flex flex-col gap-2.5 p-5">
           <h2 className="font-semibold">Suggested questions</h2>

@@ -1,15 +1,12 @@
-"use client";
-
-import { useState } from "react";
 import Link from "next/link";
 
 import { SUPPLIER_PLATFORMS } from "@/lib/research-types";
 import { formatDate, formatMoney } from "@/lib/format";
 import { isStale } from "@/lib/provenance";
-import { useWorkspace } from "@/components/workspace/workspace-provider";
-import { Button, Card } from "@/components/ui-kit";
+import { getWorkspace } from "@/server/workspace-store";
+import { Card } from "@/components/ui-kit";
 import { ProvenanceBadge } from "@/components/data/provenance-badge";
-import { QuoteDialog } from "@/components/research/quote-dialog";
+import { AddQuoteButton } from "@/components/research/quote-dialog";
 
 const NOTE: Record<string, string> = {
   Alibaba: "Wholesale quotes",
@@ -17,18 +14,16 @@ const NOTE: Record<string, string> = {
   AliExpress: "Retail pricing, low MOQ",
 };
 
-/** v2 Suppliers: dated manual quotes per platform, in their original currency. */
-export function SuppliersView() {
-  const { data } = useWorkspace();
-  const [open, setOpen] = useState(false);
+/** v2 Suppliers. SERVER COMPONENT; "+ Add quote" (dialog) is the only client island. */
+export async function SuppliersView() {
+  const data = await getWorkspace();
   const title = (id: string) => data.products.find((p) => p.id === id)?.title ?? "Deleted product";
+  const productOptions = data.products.map(({ id, title: t }) => ({ id, title: t }));
 
   return (
     <>
       <div className="flex justify-end">
-        <Button variant="paper" className="h-9 px-4" onClick={() => setOpen(true)}>
-          + Add quote
-        </Button>
+        <AddQuoteButton products={productOptions} asOf={data.asOf} variant="paper" />
       </div>
       <ul className="grid gap-4 [grid-template-columns:repeat(auto-fit,minmax(min(200px,100%),1fr))]">
         {SUPPLIER_PLATFORMS.map((name) => (
@@ -36,8 +31,7 @@ export function SuppliersView() {
             <Card className="flex flex-col gap-2 px-5 py-[18px]">
               <h2 className="text-xs text-dim">{name}</h2>
               <p className="font-mono text-2xl font-semibold">
-                {data.quotes.filter((q) => q.platform === name).length}{" "}
-                <span className="text-[13px] font-normal text-dim">quotes</span>
+                {data.quotes.filter((q) => q.platform === name).length} <span className="text-[13px] font-normal text-dim">quotes</span>
               </p>
               <p className="text-xs text-faint">{NOTE[name]} · entered manually</p>
             </Card>
@@ -93,7 +87,6 @@ export function SuppliersView() {
       <p className="text-xs text-faint">
         Quotes are entered manually until an approved supplier integration exists. No supplier is contacted from this app.
       </p>
-      <QuoteDialog open={open} onOpenChange={setOpen} />
     </>
   );
 }

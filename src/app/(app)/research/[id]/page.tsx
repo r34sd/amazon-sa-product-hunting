@@ -5,8 +5,15 @@ import { ProductDetail } from "@/components/research/product-detail";
 
 export const metadata: Metadata = { title: "Product record" };
 
-export default async function ProductPage({ params }: { params: Promise<{ id: string }> }) {
-  const { id } = await params;
+/** Server component (params/searchParams stream in behind ./loading.tsx). */
+export default async function ProductPage({
+  params,
+  searchParams,
+}: {
+  params: Promise<{ id: string }>;
+  searchParams: Promise<Record<string, string | string[]>>;
+}) {
+  const [{ id }, sp] = await Promise.all([params, searchParams]);
   return (
     <>
       <PageHeader
@@ -14,7 +21,7 @@ export default async function ProductPage({ params }: { params: Promise<{ id: st
         title="Product record"
         subtitle="Each field shows its provenance and capture date. Verified requires evidence."
       />
-      <ProductDetail id={decodeURIComponent(id)} />
+      <ProductDetail id={decodeURIComponent(id)} justSaved={sp.saved === "1"} />
     </>
   );
 }

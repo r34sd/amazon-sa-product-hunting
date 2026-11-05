@@ -1,10 +1,10 @@
 import { AppShell } from "@/components/layout/app-shell";
-import { WorkspaceProvider } from "@/components/workspace/workspace-provider";
+import { NotifierProvider } from "@/components/feedback/notifier";
 
 export default function AppLayout({ children }: { children: React.ReactNode }) {
   return (
-    <WorkspaceProvider>
+    <NotifierProvider>
       <AppShell>{children}</AppShell>
-    </WorkspaceProvider>
+    </NotifierProvider>
   );
 }

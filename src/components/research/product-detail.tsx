@@ -1,21 +1,17 @@
-"use client";
-
-import { useState } from "react";
 import Link from "next/link";
-import { useRouter } from "next/navigation";
-import { Trash2 } from "lucide-react";
 
 import { RESEARCH_STATUSES, type Provenance } from "@/lib/domain";
 import { formatDate, formatMoney, formatSar, formatTenthsPct } from "@/lib/format";
 import { capturedProvenance, isStale } from "@/lib/provenance";
 import { formatWeight, quotesFor, scenarioResultFor } from "@/lib/product-view";
 import { cn } from "@/lib/utils";
-import { useWorkspace } from "@/components/workspace/workspace-provider";
-import { Button, Card, backPillClass, btn } from "@/components/ui-kit";
+import { getWorkspace } from "@/server/workspace-store";
+import { setStatusAction } from "@/server/actions";
+import { Card, backPillClass, btn } from "@/components/ui-kit";
 import { ProvenanceBadge } from "@/components/data/provenance-badge";
 import { StateBlock } from "@/components/feedback/state-block";
-import { QuoteDialog } from "@/components/research/quote-dialog";
-import { DeleteDialog } from "@/components/research/delete-dialog";
+import { AddQuoteButton } from "@/components/research/quote-dialog";
+import { DeleteProductButton } from "@/components/research/delete-dialog";
 
 const STATUS_ON: Record<string, string> = {
   NEW: "border-ink-2 bg-line-soft text-ink-2",
@@ -24,12 +20,13 @@ const STATUS_ON: Record<string, string> = {
   REJECTED: "border-danger bg-danger/12 text-danger",
 };
 
-/** v2 product record. Every field shows where it came from. */
-export function ProductDetail({ id }: { id: string }) {
-  const router = useRouter();
-  const { data, setStatus, deleteProduct } = useWorkspace();
-  const [quoteOpen, setQuoteOpen] = useState(false);
-  const [deleteOpen, setDeleteOpen] = useState(false);
+/**
+ * v2 product record. SERVER COMPONENT: every field is rendered on the server.
+ * Status buttons are plain forms posting to a server action (no client JS);
+ * client islands: AddQuoteButton and DeleteProductButton (dialogs).
+ */
+export async function ProductDetail({ id, justSaved }: { id: string; justSaved: boolean }) {
+  const data = await getWorkspace();
   const p = data.products.find((x) => x.id === id);
 
   if (!p) {
@@ -51,6 +48,7 @@ export function ProductDetail({ id }: { id: string }) {
   const result = scenarioResultFor(data, p.id);
   const collections = data.collections.filter((c) => c.productIds.includes(p.id));
   const captured = (v: unknown) => capturedProvenance(v, p.capturedOn, data.asOf);
+  const productOptions = data.products.map(({ id: pid, title }) => ({ id: pid, title }));
 
   const fields: { label: string; value: string | null; prov: Provenance; note?: string }[] = [
     { label: "ASIN", value: p.asin, prov: p.asin ? "USER_ENTERED" : "MISSING" },
@@ -66,6 +64,12 @@ export function ProductDetail({ id }: { id: string }) {
 
   return (
     <>
+      {justSaved ? (
+        <p role="status" className="rounded-xl border border-lime-line bg-[#1c2412] px-4 py-3 text-[13px] text-lime-hi">
+          Product saved. No marketplace API is connected, so its details are marked Missing until you add them.
+        </p>
+      ) : null}
+
       <div className="flex flex-wrap items-center gap-2">
         <Link href="/research" className={backPillClass}>
           ← All products
@@ -75,28 +79,28 @@ export function ProductDetail({ id }: { id: string }) {
           {RESEARCH_STATUSES.map((st) => {
             const on = p.status === st;
             return (
-              <button
-                key={st}
-                type="button"
-                aria-pressed={on}
-                onClick={() => setStatus(p.id, st)}
-                className={cn(
-                  "h-8 rounded-full border px-3 font-mono text-[11px] transition-colors",
-                  on ? STATUS_ON[st] : "border-line text-faint hover:text-ink",
-                )}
-              >
-                {st}
-              </button>
+              <form key={st} action={setStatusAction.bind(null, p.id, st)}>
+                <button
+                  type="submit"
+                  aria-pressed={on}
+                  className={cn(
+                    "h-8 rounded-full border px-3 font-mono text-[11px] transition-colors",
+                    on ? STATUS_ON[st] : "border-line text-faint hover:text-ink",
+                  )}
+                >
+                  {st}
+                </button>
+              </form>
             );
           })}
         </div>
-        <button
-          type="button"
-          onClick={() => setDeleteOpen(true)}
-          className="ml-auto flex h-8 items-center gap-1.5 rounded-full border border-danger-line px-3 text-xs text-danger transition-colors hover:bg-danger/8"
-        >
-          <Trash2 aria-hidden="true" className="size-3.5" strokeWidth={1.75} /> Delete
-        </button>
+        <DeleteProductButton
+          productId={p.id}
+          title={p.title}
+          quoteCount={quotes.length}
+          hasScenario={!!result}
+          collectionCount={collections.length}
+        />
       </div>
 
       <div className="grid gap-4 [grid-template-columns:repeat(auto-fit,minmax(min(320px,100%),1fr))]">
@@ -117,10 +121,7 @@ export function ProductDetail({ id }: { id: string }) {
           </div>
           <dl>
             {fields.map((f) => (
-              <div
-                key={f.label}
-                className="grid grid-cols-[110px_minmax(0,1fr)_auto] items-center gap-3 border-t border-line-soft py-2.5 text-[13px]"
-              >
+              <div key={f.label} className="grid grid-cols-[110px_minmax(0,1fr)_auto] items-center gap-3 border-t border-line-soft py-2.5 text-[13px]">
                 <dt className="text-dim">{f.label}</dt>
                 <dd className={cn("font-mono", f.value === null ? "text-faint" : "text-ink")} title={f.value === null ? f.note : undefined}>
                   {f.value ?? "Not available"}
@@ -137,9 +138,7 @@ export function ProductDetail({ id }: { id: string }) {
           <Card className="flex flex-col gap-3 p-5">
             <div className="flex items-center justify-between">
               <h2 className="font-semibold">Supplier quotes</h2>
-              <Button variant="link" onClick={() => setQuoteOpen(true)}>
-                + Add quote
-              </Button>
+              <AddQuoteButton productId={p.id} products={productOptions} asOf={data.asOf} />
             </div>
             {quotes.length ? (
               <ul>
@@ -175,16 +174,18 @@ export function ProductDetail({ id }: { id: string }) {
                   </span>
                 </p>
                 <dl className="grid grid-cols-[minmax(0,1fr)_auto] gap-x-3 gap-y-1.5 text-[13px]">
-                  {[
-                    ["Selling price (excl. VAT)", result.scenario.sellingPriceSar],
-                    ["Sourcing", result.scenario.sourcingSar],
-                    ["Shipping", result.scenario.shippingSar],
-                    ["Marketplace fees", result.scenario.marketplaceFeesSar],
-                    ["Other costs", result.scenario.otherCostsSar],
-                  ].map(([l, v]) => (
-                    <div key={l as string} className="contents">
+                  {(
+                    [
+                      ["Selling price (excl. VAT)", result.scenario.sellingPriceSar],
+                      ["Sourcing", result.scenario.sourcingSar],
+                      ["Shipping", result.scenario.shippingSar],
+                      ["Marketplace fees", result.scenario.marketplaceFeesSar],
+                      ["Other costs", result.scenario.otherCostsSar],
+                    ] as [string, number][]
+                  ).map(([l, v]) => (
+                    <div key={l} className="contents">
                       <dt className="text-dim">{l}</dt>
-                      <dd className="text-right font-mono">{formatSar(v as number)}</dd>
+                      <dd className="text-right font-mono">{formatSar(v)}</dd>
                     </div>
                   ))}
                   <dt className="border-t border-line-soft pt-1.5 font-semibold">Profit / unit</dt>
@@ -207,7 +208,8 @@ export function ProductDetail({ id }: { id: string }) {
             <p className="text-[13px] leading-normal text-dim">{p.notes || "No notes yet."}</p>
             {collections.length ? (
               <p className="text-xs text-faint">
-                In {collections.map((c, i) => (
+                In{" "}
+                {collections.map((c, i) => (
                   <span key={c.id}>
                     {i ? ", " : ""}
                     <Link href={`/collections/${c.id}`}>{c.name}</Link>
@@ -218,21 +220,6 @@ export function ProductDetail({ id }: { id: string }) {
           </Card>
         </div>
       </div>
-
-      <QuoteDialog open={quoteOpen} onOpenChange={setQuoteOpen} productId={p.id} />
-      <DeleteDialog
-        open={deleteOpen}
-        onOpenChange={setDeleteOpen}
-        title={p.title}
-        quoteCount={quotes.length}
-        hasScenario={!!result}
-        collectionCount={collections.length}
-        onConfirm={() => {
-          setDeleteOpen(false);
-          deleteProduct(p.id);
-          router.push("/research");
-        }}
-      />
     </>
   );
 }

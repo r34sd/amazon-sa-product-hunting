@@ -13,7 +13,8 @@ export function DemoDataNote({ asOf }: { asOf: string }) {
       <p className="text-[13px] leading-normal text-[#d9c79f]">
         <strong className="font-medium text-amber">Sample data.</strong> This is a fictional workspace: invented
         products, demo suppliers and illustrative costs. Figures are computed from these records as of{" "}
-        {formatDate(asOf)}. Nothing here is live Amazon.sa or supplier data. Changes you make stay until you refresh.
+        {formatDate(asOf)}. Nothing here is live Amazon.sa or supplier data. Changes you make are kept on this
+        server until you reset the demo in Settings.
       </p>
     </div>
   );

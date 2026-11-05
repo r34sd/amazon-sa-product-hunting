@@ -23,6 +23,7 @@ type SidebarContentProps = {
 /** Brand, navigation and user block shared by the desktop sidebar and the mobile drawer. */
 export function SidebarContent({ collapsed = false, onNavigate, headerAction, footerAction }: SidebarContentProps) {
   const pathname = usePathname();
+  const { signOut } = useShell();
 
   return (
     <div className="flex h-full flex-col gap-5 px-3 py-[18px]">
@@ -88,15 +89,15 @@ export function SidebarContent({ collapsed = false, onNavigate, headerAction, fo
             <span className="truncate text-[13px] font-medium">{DEMO_USER.name}</span>
             <span className="truncate text-[11px] text-dim">{DEMO_USER.email}</span>
           </div>
-          <Link
-            href="/sign-in"
-            onClick={onNavigate}
+          <button
+            type="button"
+            onClick={signOut}
             aria-label="Sign out of demo"
             title="Sign out of demo (returns to the sign-in screen)"
             className="grid size-8 flex-none place-items-center rounded-[9px] border border-line text-dim transition-colors duration-150 hover:border-danger-line hover:bg-danger/8 hover:text-danger"
           >
             <LogOut aria-hidden="true" className="size-4" strokeWidth={1.75} />
-          </Link>
+          </button>
         </div>
       </div>
     </div>

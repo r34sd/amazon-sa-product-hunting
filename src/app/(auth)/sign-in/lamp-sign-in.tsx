@@ -5,7 +5,7 @@ import Link from "next/link";
 import { useRouter } from "next/navigation";
 
 import { cn } from "@/lib/utils";
-import { markArrival } from "@/components/layout/arrival-glow";
+import { PageReveal, markReveal } from "@/components/layout/page-reveal";
 
 const prefersReducedMotion = () =>
   typeof window !== "undefined" && window.matchMedia("(prefers-reduced-motion: reduce)").matches;
@@ -41,12 +41,13 @@ export function LampSignIn() {
       router.push("/dashboard");
       return;
     }
+    // Timings from the Qannas design update: fade at 450ms, navigate at 1050ms.
     setSigningIn(true);
-    later(() => setFlare(true), 650);
+    later(() => setFlare(true), 450);
     later(() => {
-      markArrival();
+      markReveal("arrive");
       router.push("/dashboard");
-    }, 1500);
+    }, 1050);
   };
 
   return (
@@ -195,10 +196,13 @@ export function LampSignIn() {
       {flare ? (
         <div
           aria-hidden="true"
-          className="pointer-events-none fixed top-[216px] left-1/2 z-[80] -mt-20 -ml-20 size-40 rounded-full [animation:phFlare_900ms_cubic-bezier(.7,0,.3,1)_both]"
-          style={{ background: "radial-gradient(circle, #f4ffd6 0, #b7e44b 35%, #0b0b0c 72%)" }}
+          className="pointer-events-none fixed inset-0 z-[80] [animation:phFlare_550ms_cubic-bezier(.4,0,.2,1)_both]"
+          style={{ background: "radial-gradient(ellipse 50% 40% at 50% 216px, rgba(183,228,75,.07) 0, #0b0b0c 70%)" }}
         />
       ) : null}
+
+      {/* fade-in after signing out of the app */}
+      <PageReveal kind="signout" />
     </div>
   );
 }

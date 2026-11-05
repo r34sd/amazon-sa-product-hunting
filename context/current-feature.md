@@ -32,6 +32,11 @@
   - Verified: `tsc`, `npm run lint`, `npm test` (22/22), `npm run build` pass. Chrome checks: metric values, slider (15% → 3 of 8, 25% → 2 of 8), series/range toggles, week and bar tooltips on mouse hover (including the loss bar), insight dismiss/restore, reduced motion shows final numbers immediately, no horizontal overflow at 390px, empty/partial previews render, no console errors. Fixed during checks: line draw cut short in the 12W view (switched to clip reveal) and overlapping week labels on phones.
   - Not verified: screen-reader pass; keyboard focus tooltips in a real browser (headless Chrome doesn't fire focus events in a background tab).
   - Not wired yet: metric cards, bars, funnel and categories don't link anywhere until research and collections exist (the spec says to link only implemented pages).
+- [x] Design update (2026-11-05, branch `feat/qannas-design-update`): owner supplied `Qannas-Design.zip`. Only `Product Hunting App v2.dc.html` changed (now in `context/references/`, with its `README.txt`); v1, `support.js` and uploads are byte-identical. Changes were transitions only, and all are applied:
+  - Sign-in: the scaling lime flare is replaced by a soft full-screen dark fade with a faint lime glow (550ms); navigate at 1050ms (was 1500ms).
+  - Arrival: a plain dark fade-in (650ms) instead of the lime burst.
+  - New sign-out transition: blur and darken (750ms), navigate at 800ms, sign-in page fades in (600ms). Works from the sidebar and the mobile drawer; reduced motion skips it; "Signing out…" is announced.
+  - Verified: `tsc`, lint, 22 tests and build pass; Chrome checks of timings, drawer close, reduced motion and console (no errors).
 - [ ] 4. Implement authenticated workspaces and RLS
 - [ ] 5. Implement research records and collections
 - [ ] 6. Implement supplier quotes and comparison

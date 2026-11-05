@@ -1,6 +1,9 @@
 "use client";
 
-import { createContext, useCallback, useContext, useMemo, useState, useSyncExternalStore } from "react";
+import { createContext, useCallback, useContext, useEffect, useMemo, useRef, useState, useSyncExternalStore } from "react";
+import { useRouter } from "next/navigation";
+
+import { markReveal } from "@/components/layout/page-reveal";
 
 /* ------------------------------------------------------------------
    Desktop sidebar collapse: a per-viewer convenience kept in localStorage.
@@ -44,20 +47,58 @@ type ShellState = {
   toggleCollapsed: () => void;
   drawerOpen: boolean;
   setDrawerOpen: (open: boolean) => void;
+  /** Demo sign-out: blur/darken transition, then the sign-in screen (Qannas design update). */
+  signOut: () => void;
 };
 
 const ShellContext = createContext<ShellState | null>(null);
 
+const SIGN_OUT_NAVIGATE_MS = 800;
+
 export function ShellProvider({ children }: { children: React.ReactNode }) {
+  const router = useRouter();
   const collapsed = useSyncExternalStore(subscribe, getSnapshot, getServerSnapshot);
   const [drawerOpen, setDrawerOpen] = useState(false);
+  const [signingOut, setSigningOut] = useState(false);
+  const signOutTimer = useRef<ReturnType<typeof setTimeout> | undefined>(undefined);
   const toggleCollapsed = useCallback(() => writeCollapsed(!getSnapshot()), []);
 
+  useEffect(() => () => clearTimeout(signOutTimer.current), []);
+
+  const signOut = useCallback(() => {
+    if (signOutTimer.current) return;
+    setDrawerOpen(false);
+    if (window.matchMedia("(prefers-reduced-motion: reduce)").matches) {
+      router.push("/sign-in");
+      return;
+    }
+    setSigningOut(true);
+    signOutTimer.current = setTimeout(() => {
+      markReveal("signout");
+      router.push("/sign-in");
+    }, SIGN_OUT_NAVIGATE_MS);
+  }, [router]);
+
   const value = useMemo(
-    () => ({ collapsed, toggleCollapsed, drawerOpen, setDrawerOpen }),
-    [collapsed, toggleCollapsed, drawerOpen],
+    () => ({ collapsed, toggleCollapsed, drawerOpen, setDrawerOpen, signOut }),
+    [collapsed, toggleCollapsed, drawerOpen, signOut],
   );
-  return <ShellContext.Provider value={value}>{children}</ShellContext.Provider>;
+  return (
+    <ShellContext.Provider value={value}>
+      {children}
+      {signingOut ? (
+        <div
+          aria-hidden="true"
+          className="pointer-events-auto fixed inset-0 z-[90] [animation:phSignOut_750ms_cubic-bezier(.4,0,.2,1)_both]"
+        />
+      ) : null}
+      {signingOut ? (
+        <p role="status" className="sr-only">
+          Signing out…
+        </p>
+      ) : null}
+    </ShellContext.Provider>
+  );
 }
 
 export function useShell(): ShellState {

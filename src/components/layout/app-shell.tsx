@@ -1,13 +1,13 @@
 import { ShellProvider } from "@/components/layout/shell-context";
 import { DesktopSidebar } from "@/components/layout/sidebar-nav";
 import { TopBar } from "@/components/layout/top-bar";
-import { ArrivalGlow } from "@/components/layout/arrival-glow";
+import { PageReveal } from "@/components/layout/page-reveal";
 
 /** Sidebar + sticky header + content column, as in the v2 prototype. */
 export function AppShell({ children }: { children: React.ReactNode }) {
   return (
     <ShellProvider>
-      <ArrivalGlow />
+      <PageReveal kind="arrive" />
       <div className="flex min-h-screen">
         <a
           href="#main"

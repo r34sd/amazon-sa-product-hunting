@@ -7,6 +7,10 @@ import { useRouter } from "next/navigation";
 import { cn } from "@/lib/utils";
 import { PageReveal, markReveal } from "@/components/layout/page-reveal";
 
+/** Arrival: pause before the lamp appears, then how long it takes to lower into view. */
+const LAMP_DELAY_MS = 600;
+const LAMP_IN_MS = 900;
+
 const prefersReducedMotion = () =>
   typeof window !== "undefined" && window.matchMedia("(prefers-reduced-motion: reduce)").matches;
 
@@ -78,8 +82,12 @@ export function LampSignIn() {
         }}
       />
 
-      {/* lamp */}
-      <div className="relative z-[2] h-[260px] w-full flex-none">
+      {/* lamp: after a short pause on arrival, it lowers into view (owner request).
+          Hidden and not clickable during the pause; reduced motion shows it at once. */}
+      <div
+        className="relative z-[2] h-[260px] w-full flex-none"
+        style={{ animation: `phLampIn ${LAMP_IN_MS}ms cubic-bezier(.2,.8,.2,1) ${LAMP_DELAY_MS}ms both` }}
+      >
         <div aria-hidden="true" className="absolute top-0 left-1/2 -ml-px h-[120px] w-0.5 bg-line-strong" />
         <div aria-hidden="true" className="absolute top-[116px] left-1/2 -ml-[11px] h-2.5 w-[22px] rounded-[3px] bg-[#2b2d2f]" />
         <div
@@ -134,6 +142,7 @@ export function LampSignIn() {
           "relative z-[2] mt-2 h-[18px] font-mono text-xs tracking-[0.04em] transition-colors duration-[400ms]",
           lampOn ? "text-faint" : "text-ink-2",
         )}
+        style={{ animation: `phFadeIn 400ms ease ${LAMP_DELAY_MS + LAMP_IN_MS - 200}ms both` }}
       >
         {lampOn ? "Light’s on" : "Pull the cord to sign in"}
       </p>

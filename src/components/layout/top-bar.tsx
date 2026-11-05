@@ -10,7 +10,7 @@ import { MobileNav } from "@/components/layout/mobile-nav";
  */
 export function TopBar() {
   return (
-    <header className="sticky top-0 z-30 flex flex-wrap items-center gap-3 border-b border-[#1d1f20] bg-canvas/85 px-4 py-3.5 backdrop-blur-md sm:px-7">
+    <header style={{ viewTransitionName: "app-header" }} className="sticky top-0 z-30 flex flex-wrap items-center gap-3 border-b border-[#1d1f20] bg-canvas/85 px-4 py-3.5 backdrop-blur-md sm:px-7">
       <MobileNav />
 
       <label className="min-w-[180px] flex-1 sm:max-w-[420px]">

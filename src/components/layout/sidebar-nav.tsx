@@ -127,6 +127,8 @@ export function DesktopSidebar() {
   return (
     <aside
       aria-label="Sidebar"
+      // Stays still during page transitions (see globals.css).
+      style={{ viewTransitionName: "app-sidebar" }}
       className={cn(
         "sticky top-0 hidden h-screen shrink-0 overflow-x-hidden overflow-y-auto border-r border-line bg-panel transition-[width] duration-200 ease-out nav:block",
         collapsed ? "w-16" : "w-[220px]",

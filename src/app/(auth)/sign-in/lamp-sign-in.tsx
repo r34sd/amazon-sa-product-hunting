@@ -1,0 +1,204 @@
+"use client";
+
+import { useEffect, useRef, useState } from "react";
+import Link from "next/link";
+import { useRouter } from "next/navigation";
+
+import { cn } from "@/lib/utils";
+import { markArrival } from "@/components/layout/arrival-glow";
+
+const prefersReducedMotion = () =>
+  typeof window !== "undefined" && window.matchMedia("(prefers-reduced-motion: reduce)").matches;
+
+/**
+ * v2 "pull the cord" sign-in. FRONT-END PROTOTYPE ONLY: no credentials are
+ * checked, sent or stored. Real sign-in arrives with Auth.js (needs approval).
+ */
+export function LampSignIn() {
+  const router = useRouter();
+  const [lampOn, setLampOn] = useState(false);
+  const [pulling, setPulling] = useState(false);
+  const [signingIn, setSigningIn] = useState(false);
+  const [flare, setFlare] = useState(false);
+  const timers = useRef<ReturnType<typeof setTimeout>[]>([]);
+
+  useEffect(() => () => timers.current.forEach(clearTimeout), []);
+  const later = (fn: () => void, ms: number) => timers.current.push(setTimeout(fn, ms));
+
+  const pullCord = () => {
+    if (pulling) return;
+    setPulling(true);
+    later(() => {
+      setPulling(false);
+      setLampOn((on) => !on);
+    }, 220);
+  };
+
+  const signIn = (e: React.FormEvent) => {
+    e.preventDefault();
+    if (signingIn) return;
+    if (prefersReducedMotion()) {
+      router.push("/dashboard");
+      return;
+    }
+    setSigningIn(true);
+    later(() => setFlare(true), 650);
+    later(() => {
+      markArrival();
+      router.push("/dashboard");
+    }, 1500);
+  };
+
+  return (
+    <div className="relative flex min-h-screen flex-col items-center overflow-hidden bg-canvas">
+      {/* room glow */}
+      <div
+        aria-hidden="true"
+        className="pointer-events-none absolute inset-0 transition-opacity duration-700"
+        style={{
+          opacity: lampOn ? 1 : 0,
+          background: "radial-gradient(ellipse 60% 70% at 50% 18%, #1c2410 0, #111410 35%, #0b0b0c 70%)",
+        }}
+      />
+
+      {/* lamp */}
+      <div className="relative z-[2] h-[260px] w-full flex-none">
+        <div aria-hidden="true" className="absolute top-0 left-1/2 -ml-px h-[120px] w-0.5 bg-line-strong" />
+        <div aria-hidden="true" className="absolute top-[116px] left-1/2 -ml-[11px] h-2.5 w-[22px] rounded-[3px] bg-[#2b2d2f]" />
+        <div
+          aria-hidden="true"
+          className="absolute top-[124px] left-1/2 -ml-[100px] h-[84px] w-[200px] transition-[background] duration-500"
+          style={{
+            clipPath: "polygon(28% 0, 72% 0, 100% 100%, 0 100%)",
+            background: lampOn ? "linear-gradient(#3a3d3f, #2b2d2f)" : "linear-gradient(#232526, #1a1b1c)",
+          }}
+        />
+        <div
+          aria-hidden="true"
+          className="absolute top-[198px] left-1/2 -ml-[75px] h-5 w-[150px] rounded-[50%] transition-[background,box-shadow] duration-500"
+          style={{
+            background: lampOn ? "#f4ffd6" : "#232526",
+            boxShadow: lampOn ? "0 0 36px 14px rgba(183,228,75,.55), 0 0 120px 40px rgba(183,228,75,.18)" : "none",
+          }}
+        />
+        {lampOn ? (
+          <div
+            aria-hidden="true"
+            className="pointer-events-none absolute top-[206px] left-1/2 h-[720px] w-[min(980px,140vw)] -translate-x-1/2 [animation:lampFlicker_900ms_ease-out_both]"
+            style={{
+              clipPath: "polygon(43% 0, 57% 0, 100% 100%, 0 100%)",
+              background: "linear-gradient(to bottom, rgba(214,245,140,.34), rgba(183,228,75,.08) 55%, rgba(183,228,75,0) 85%)",
+            }}
+          />
+        ) : null}
+        <button
+          type="button"
+          onClick={pullCord}
+          aria-label={lampOn ? "Pull cord to turn the light off" : "Pull cord to turn the light on"}
+          aria-pressed={lampOn}
+          className="absolute top-[168px] left-[calc(50%+70px)] -ml-[22px] flex w-11 origin-top cursor-grab flex-col items-center p-0 transition-[height] duration-200 [animation:cordSway_3.2s_ease-in-out_infinite] [transition-timing-function:cubic-bezier(.3,1.6,.5,1)]"
+          style={{ height: pulling ? 124 : 86 }}
+        >
+          <span aria-hidden="true" className="w-[1.5px] flex-1 bg-[#7c8083]" />
+          <span
+            aria-hidden="true"
+            className="h-5 w-3.5 flex-none rounded-[7px_7px_9px_9px] transition-[background,box-shadow] duration-300"
+            style={{
+              background: lampOn ? "#b7e44b" : "#5d6062",
+              boxShadow: lampOn ? "0 0 12px rgba(183,228,75,.6)" : "none",
+            }}
+          />
+        </button>
+      </div>
+
+      <p
+        aria-live="polite"
+        className={cn(
+          "relative z-[2] mt-2 h-[18px] font-mono text-xs tracking-[0.04em] transition-colors duration-[400ms]",
+          lampOn ? "text-faint" : "text-ink-2",
+        )}
+      >
+        {lampOn ? "Light’s on" : "Pull the cord to sign in"}
+      </p>
+
+      {/* sign-in card: hidden from interaction until the light is on */}
+      <div
+        inert={!lampOn}
+        className="relative z-[2] box-border w-full max-w-[380px] px-6 pt-7 pb-12 transition-[opacity,transform,filter] delay-150 duration-700 [transition-timing-function:cubic-bezier(.2,.8,.2,1)]"
+        style={{
+          opacity: lampOn ? 1 : 0.04,
+          transform: lampOn ? "none" : "translateY(24px) scale(.97)",
+          filter: lampOn ? "none" : "blur(6px)",
+        }}
+      >
+        <form
+          onSubmit={signIn}
+          aria-labelledby="signin-title"
+          className={cn(
+            "flex flex-col gap-4 rounded-[18px] border bg-panel/92 p-7 transition-[border-color,box-shadow] duration-[600ms]",
+            lampOn ? "border-lime-line shadow-[0_-20px_80px_rgba(183,228,75,.10),0_30px_60px_rgba(0,0,0,.5)]" : "border-line",
+          )}
+        >
+          <div className="flex flex-col gap-1.5">
+            <h1 id="signin-title" className="text-[22px] font-semibold tracking-[-0.01em]">
+              Welcome back
+            </h1>
+            <p className="leading-normal text-dim">Sign in to your private research workspace.</p>
+          </div>
+          <label className="flex flex-col gap-1.5 text-xs text-dim">
+            Email
+            <input
+              type="email"
+              autoComplete="off"
+              placeholder="you@company.sa"
+              className="h-[42px] rounded-[10px] border border-line bg-canvas px-3 text-sm text-ink placeholder:text-faint"
+            />
+          </label>
+          <label className="flex flex-col gap-1.5 text-xs text-dim">
+            Password
+            <input
+              type="password"
+              autoComplete="off"
+              className="h-[42px] rounded-[10px] border border-line bg-canvas px-3 text-sm text-ink"
+            />
+          </label>
+          <button
+            type="submit"
+            aria-busy={signingIn}
+            className="flex h-11 items-center justify-center gap-2.5 rounded-[10px] bg-lime text-sm font-semibold text-on-lime transition-[filter] duration-150 hover:brightness-110"
+          >
+            {signingIn ? (
+              <span
+                aria-hidden="true"
+                className="size-3.5 rounded-full border-2 border-on-lime/25 border-t-on-lime anim-spin-fast"
+              />
+            ) : null}
+            {signingIn ? "Opening demo…" : "Sign in (demo)"}
+          </button>
+          <div className="flex justify-between text-[13px]">
+            <button
+              type="button"
+              disabled
+              title="Password reset arrives once real sign-in is connected"
+              className="cursor-not-allowed text-faint"
+            >
+              Forgot password?
+            </button>
+            <Link href="/onboarding">Create account</Link>
+          </div>
+        </form>
+        <p className="mt-4 text-center text-xs leading-normal text-faint">
+          Demo prototype: sign-in isn’t connected yet. Nothing you type is sent or stored.
+        </p>
+      </div>
+
+      {flare ? (
+        <div
+          aria-hidden="true"
+          className="pointer-events-none fixed top-[216px] left-1/2 z-[80] -mt-20 -ml-20 size-40 rounded-full [animation:phFlare_900ms_cubic-bezier(.7,0,.3,1)_both]"
+          style={{ background: "radial-gradient(circle, #f4ffd6 0, #b7e44b 35%, #0b0b0c 72%)" }}
+        />
+      ) : null}
+    </div>
+  );
+}

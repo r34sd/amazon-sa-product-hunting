@@ -18,7 +18,12 @@
   - Verified: `tsc`, `npm run lint`, `npm run build` pass (15 static routes). Screenshots at 1280/1000px, and at 390px through DevTools device emulation: no horizontal overflow on the 6 routes checked.
   - Not verified by hand: screen-reader announcement of the toast; keyboard pass in a real browser; reduced-motion emulation (handled in CSS and Motion but not observed).
   - Known Phase 1 limitation: below 900px there is no navigation yet (drawer = Phase 2).
-- [ ] 2. Build navigation, auth and onboarding screens
+- [x] 2. Build navigation, auth and onboarding screens (2026-11-05, branch `feat/phase-2-navigation`, **front-end prototype only**; awaiting owner review)
+  - Built: desktop sidebar collapse (220px ↔ 64px icon rail, remembered per browser in localStorage with guarded access); mobile drawer below 900px (Base UI Dialog with focus trap, Esc, focus return, closes on navigation or when widened to desktop); sign-out link (demo: returns to sign-in); v2 lamp sign-in (pull cord, card is `inert` until the light is on, flare, then a lime arrival fade on the dashboard; reduced motion skips straight to the dashboard); 3-step onboarding (Account → Workspace → First product) with on-page validation and focus moved to each step heading. `/` now redirects to `/sign-in`.
+  - Honesty: sign-in and onboarding are labelled demo, nothing typed is sent or stored, "Forgot password?" is disabled, Supabase wording removed.
+  - Verified: `tsc`, `npm run lint`, `npm run build` pass. Scripted Chrome checks passed: lamp toggles `inert`; sign-in reaches `/dashboard`; collapse persists across reload; drawer opens with focus inside, Esc closes it and returns focus to the menu button; drawer link navigates and closes; onboarding errors and step focus work; reduced-motion sign-in skips the animation; no horizontal overflow at 390px on `/sign-in`, `/onboarding`, `/dashboard`. No console errors or warnings.
+  - Not verified: screen-reader announcements, a manual keyboard pass in a real browser.
+  - Not real yet: authentication, sessions and workspaces need Auth.js + Prisma + Neon (owner approval of providers and database).
 - [ ] 3. Build dashboard and sample-data/empty states
 - [ ] 4. Implement authenticated workspaces and RLS
 - [ ] 5. Implement research records and collections

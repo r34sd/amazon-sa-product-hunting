@@ -1,6 +1,6 @@
 import { redirect } from "next/navigation";
 
-/** No sign-in exists yet (Phase 2), so the root goes straight to the demo dashboard. */
+/** The v2 journey starts at sign-in (a front-end demo until Auth.js is connected). */
 export default function Home() {
-  redirect("/dashboard");
+  redirect("/sign-in");
 }

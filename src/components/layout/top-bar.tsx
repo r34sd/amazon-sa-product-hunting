@@ -1,24 +1,15 @@
-import { Menu } from "lucide-react";
-
 import { DEMO_USER, DEMO_WORKSPACE } from "@/lib/demo";
 import { SampleDataBadge } from "@/components/layout/sample-data-badge";
+import { MobileNav } from "@/components/layout/mobile-nav";
 
 /**
- * Sticky header from the v2 prototype. Search, Add product and the mobile menu
- * are visible but disabled until their phases are built (dashboard-phase-1-spec).
+ * Sticky header from the v2 prototype. Search and Add product are visible but
+ * disabled until product research is built (dashboard-phase-1-spec).
  */
 export function TopBar() {
   return (
     <header className="sticky top-0 z-30 flex flex-wrap items-center gap-3 border-b border-[#1d1f20] bg-canvas/85 px-4 py-3.5 backdrop-blur-md sm:px-7">
-      <button
-        type="button"
-        disabled
-        aria-label="Open navigation (mobile drawer available in the next phase)"
-        title="Mobile navigation drawer is available in the next phase"
-        className="grid size-[38px] flex-none cursor-not-allowed place-items-center rounded-[10px] border border-line bg-panel text-dim nav:hidden"
-      >
-        <Menu aria-hidden="true" className="size-[18px]" strokeWidth={1.75} />
-      </button>
+      <MobileNav />
 
       <label className="min-w-[180px] flex-1 sm:max-w-[420px]">
         <span className="sr-only">Search products, ASINs, suppliers</span>

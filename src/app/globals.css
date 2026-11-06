@@ -166,6 +166,8 @@
 /* Lamp beam turns on once, smoothly. The v2 prototype's lampFlicker dipped twice
    (opacity .15 and .35) and read as a double blink; owner asked for no double blink. */
 @keyframes lampOn { 0% { opacity: 0 } 100% { opacity: 1 } }
+/* Sign-in: the lamp's light fades out before the app fades in (owner request). */
+@keyframes lampOff { 0% { opacity: 1 } 100% { opacity: 0 } }
 /* Lamp entrance on arrival: after a short delay it lowers into view. Hidden (and not
    clickable/focusable) during the delay via visibility; owner request. */
 @keyframes phLampIn {

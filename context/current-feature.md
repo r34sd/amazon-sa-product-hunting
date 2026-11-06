@@ -6,10 +6,10 @@
 
 ---
 
-## Current status (as of 2026-11-06 00:10)
+## Current status (as of 2026-11-06 00:40)
 
 - **Stage:** The whole v2 interface runs on **fictional demo data**. Pages are server-rendered, with client components only for interaction. There is **no database and no real sign-in yet**.
-- **Working branch:** `feat/page-transitions` (contains all work); pushed to GitHub as `main`.
+- **Working branch:** `feat/sign-in-light-fade` (contains all work); pushed to GitHub as `main`.
 - **On GitHub** (private: `r34sd/amazon-sa-product-hunting`, branch `main`): **everything**, up to and including this update. Every future step is pushed right after it's committed.
 - **Checks on the latest code:** `tsc`, `npm run lint`, `npm test` (62/62), `npm run build` all pass.
 - **Mock data:** single source of truth is `src/lib/mock-data.ts` (current user, item types = categories, items = products, collections). `src/lib/demo/fixtures.ts` builds the demo workspace from it and adds only quotes, scenarios and the as-of date; `src/lib/demo.ts` reads the user from it.
@@ -34,6 +34,7 @@
 - Pages render on the server; client components only where interaction needs them.
 - Lamp: one smooth fade-in (no flicker); 1 s pause before it lowers into view.
 - Page transitions: subtle fade + 10 px rise between pages; sidebar and header stay still; no animation on data refresh or filter changes.
+- Sign-in: the lamp's light fades out, the screen eases to dark, then the app fades in (dashboard prefetched so there's no wait on black).
 - No Claude/AI attribution in commits or pull requests.
 - Update this file after every step (status + history), and push every committed step to GitHub `main` (after a secret scan; never force-push without explicit approval).
 - Phase lifecycle: mark a phase 🔄 In progress when it starts and ✅ Completed when it's finished and verified, each with a dated history entry.
@@ -65,7 +66,13 @@
 
 ## History (newest first)
 
-### 2026-11-06 00:10 · Smooth page transitions (`feat/page-transitions`)
+### 2026-11-06 00:40 · Sign-in: lamp light fades out, then the app fades in (`feat/sign-in-light-fade`)
+- **Why:** owner: "once i hit signin button the lamp light should fade out and then fade in the other pages".
+- **What:** new sign-in sequence in `lamp-sign-in.tsx`: 0.15 s → the light goes off (beam fades via new `lampOff` keyframe; bulb, room glow, cord knob and card dim through their existing transitions; the hint fades away); 0.8 s → screen eases to full dark; 1.3 s → app opens and fades in from dark (`PageReveal` "arrive"). The cord can't be pulled mid-sign-in and the form can't be submitted twice. Timings are named constants (`LIGHT_OFF_AT_MS`, `LIGHT_FADE_MS`, `DARKEN_AT_MS`, `OPEN_APP_AT_MS`). The dashboard is prefetched while on the sign-in screen. Reduced motion: straight to the dashboard.
+- **Verified** (frame-by-frame recording, production build): beam/room/card/bulb dim together 0.15–0.75 s with the beam never brightening; overlay reaches full dark ~1.35 s; app opens ~1.46–1.5 s and its dark cover fades 1 → 0 by ~2.0 s. Found and fixed during checks: the app opened at ~2.5 s (black wait) until the dashboard was prefetched; the "Light's on" hint stayed visible (entrance-animation fill beat the fade) until switched to a fade-out animation. Two sign-in/sign-out rounds still end on a clean dark sign-in screen. No console errors; `tsc`, lint, 62/62 tests, build pass.
+- **Note:** the previous entry's commit is `7dc6406`.
+
+### 2026-11-06 00:10 · Smooth page transitions (`7dc6406`, `feat/page-transitions`)
 - **Why:** owner: "when i switch between dashboards and other like product research and others it should play smooth animations".
 - **What:** React `<ViewTransition>` (browser View Transitions API; Next 16 guide "view-transitions"), no new dependencies. `PageTransition` wrapper used by `(app)/template.tsx` (section switches) and `research/` + `collections/` templates (list ↔ record). Old page fades out (120 ms); new page fades in and rises 10 px (≈320 ms), opacity/transform only (project-overview §7). Sidebar and header have their own `viewTransitionName` and don't animate. `default="none"`, so server-action refreshes and Suspense reveals don't re-animate the page. Reduced motion: pages switch instantly. Unsupported browsers: instant switch. Clicks pass through during the transition.
 - **Verified** (recorded the browser's view-transition animations per navigation, production build): sidebar switches incl. revisits, opening a product, "← All products", opening a collection, and leaving a product page for another section each run exactly one fade-out + one fade-in/rise (no doubling); filter changes, status changes and reduced motion run none. Mid-transition screenshot: content fading, sidebar/header solid. No overflow at 390 px; no console errors; `tsc`, lint, 62/62 tests, build pass.

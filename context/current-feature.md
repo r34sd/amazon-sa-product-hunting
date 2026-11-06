@@ -6,10 +6,10 @@
 
 ---
 
-## Current status (as of 2026-11-06 01:10)
+## Current status (as of 2026-11-06 01:40)
 
 - **Stage:** The whole v2 interface runs on **fictional demo data**. Pages are server-rendered, with client components only for interaction. There is **no database and no real sign-in yet**.
-- **Working branch:** `feat/sign-in-blur` (contains all work); pushed to GitHub as `main`.
+- **Working branch:** `feat/onboarding-enter-transition` (contains all work); pushed to GitHub as `main`.
 - **On GitHub** (private: `r34sd/amazon-sa-product-hunting`, branch `main`): **everything**, up to and including this update. Every future step is pushed right after it's committed.
 - **Checks on the latest code:** `tsc`, `npm run lint`, `npm test` (62/62), `npm run build` all pass.
 - **Mock data:** single source of truth is `src/lib/mock-data.ts` (current user, item types = categories, items = products, collections). `src/lib/demo/fixtures.ts` builds the demo workspace from it and adds only quotes, scenarios and the as-of date; `src/lib/demo.ts` reads the user from it.
@@ -35,6 +35,7 @@
 - Lamp: one smooth fade-in (no flicker); 1 s pause before it lowers into view.
 - Page transitions: subtle fade + 10 px rise between pages; sidebar and header stay still; no animation on data refresh or filter changes.
 - Sign-in: the lamp's light fades out while the whole scene blurs, then eases to dark, then the app fades in (dashboard prefetched so there's no wait on black).
+- Finishing onboarding (account created) plays the same blur → dark → app fade-in as sign-in, via the shared `useEnterApp` / `EnterAppVeil` (`src/components/layout/enter-app.tsx`).
 - No Claude/AI attribution in commits or pull requests.
 - Update this file after every step (status + history), and push every committed step to GitHub `main` (after a secret scan; never force-push without explicit approval).
 - Phase lifecycle: mark a phase 🔄 In progress when it starts and ✅ Completed when it's finished and verified, each with a dated history entry.
@@ -66,7 +67,13 @@
 
 ## History (newest first)
 
-### 2026-11-06 01:10 · Sign-in blurs the whole scene; blur bug fixed for sign-out too (`feat/sign-in-blur`)
+### 2026-11-06 01:40 · Account creation plays the sign-in animation (`feat/onboarding-enter-transition`)
+- **Why:** owner: "the animation should play the same as for once the account has been created".
+- **What:** the "enter the app" transition moved into one shared module, `src/components/layout/enter-app.tsx` (`useEnterApp` hook + `EnterAppVeil`): blur veil (`phSignInVeil`, `VEIL_MS` 1.1 s), dashboard prefetch, open-app timing, `PageReveal` "arrive", reduced-motion shortcut, reset before Next hides the page. Sign-in now uses it (keeping its lamp-light fade on top); onboarding's final step uses it instead of jumping straight to the dashboard. While it runs, onboarding shows "Opening workspace…" with a spinner and disables Back/double submit.
+- **Verified** (frame-by-frame, production build): onboarding finish blur 1.6 → 7.5 → 10.8 → 11.9 → 14.9 → 16 px (no jitter), app opens ~1.47 s and fades in by ~2.0 s, the same curve as sign-in. Sign-in re-checked after the refactor (same curve, light fade intact, app ~1.49 s). Two sign-in/sign-out rounds end clean. No console errors; `tsc`, lint, 62/62 tests, build pass.
+- **Note:** the previous entry's commit is `3d290ff`.
+
+### 2026-11-06 01:10 · Sign-in blurs the whole scene; blur bug fixed for sign-out too (`3d290ff`, `feat/sign-in-blur`)
 - **Why:** owner: "once the signin button is clicked the animation should play smoothly like everything gets blurred".
 - **What:** new `phSignInVeil` overlay starts with the light fade (0.15 s) and runs 1.1 s: the scene blurs first (0 → 12 px by 60%, darkness ≤ 0.35) and then eases to full dark (16 px, opaque); the app opens at ~1.3 s and fades in. Replaces the plain dark overlay; timings are `VEIL_MS` / `OPEN_APP_AT_MS`.
 - **Bug found and fixed:** the CSS minifier (Lightning CSS) treats `backdrop-filter` and `-webkit-backdrop-filter` as duplicates and kept only the last, prefixed one, which Chrome ignores, so **no blur ever rendered in Chrome, including the existing sign-out transition**. Keyframes now write only the standard property; the build adds the Safari prefix itself (verified in the built CSS).

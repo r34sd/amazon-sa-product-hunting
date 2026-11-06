@@ -1,12 +1,12 @@
 "use client";
 
-import { useEffect, useLayoutEffect, useRef, useState, useSyncExternalStore } from "react";
+import { useLayoutEffect, useRef, useState, useSyncExternalStore } from "react";
 import Link from "next/link";
-import { useRouter } from "next/navigation";
 
 import { cn } from "@/lib/utils";
 import { IDLE_TIMEOUT_MS, describeDuration } from "@/lib/idle-policy";
-import { PageReveal, markReveal } from "@/components/layout/page-reveal";
+import { PageReveal } from "@/components/layout/page-reveal";
+import { ENTER_START_MS, EnterAppVeil, useEnterApp } from "@/components/layout/enter-app";
 import { clearSignOutReason, readSignOutReason, subscribeSignOutReason } from "@/components/layout/session-signals";
 
 /** Arrival: pause before the lamp appears, then how long it takes to lower into view. */
@@ -14,27 +14,20 @@ const LAMP_DELAY_MS = 1000;
 const LAMP_IN_MS = 900;
 
 /**
- * Sign-in sequence (owner request): the lamp's light fades out, the screen eases to
- * dark, then the app opens and fades in from dark (PageReveal "arrive").
+ * Sign-in sequence (owner request): the lamp's light fades out while the whole screen
+ * blurs and eases to dark (shared "enter the app" transition, also used when an
+ * account is created), then the app fades in from dark.
  */
-const LIGHT_OFF_AT_MS = 150; // brief beat so "Opening demo…" registers
 const LIGHT_FADE_MS = 600; // beam, bulb, room glow and card dim together
-const VEIL_MS = 1100; // everything blurs (starting with the light fade), then eases to dark
-const OPEN_APP_AT_MS = LIGHT_OFF_AT_MS + VEIL_MS + 50; // navigate once the screen is dark
-
-const prefersReducedMotion = () =>
-  typeof window !== "undefined" && window.matchMedia("(prefers-reduced-motion: reduce)").matches;
 
 /**
  * v2 "pull the cord" sign-in. FRONT-END PROTOTYPE ONLY: no credentials are
  * checked, sent or stored. Real sign-in arrives with Auth.js (needs approval).
  */
 export function LampSignIn() {
-  const router = useRouter();
   const [lampOn, setLampOn] = useState(false);
   const [pulling, setPulling] = useState(false);
-  const [signingIn, setSigningIn] = useState(false);
-  const [veil, setVeil] = useState(false); // sign-in blur + darken over the whole scene
+  const { entering: signingIn, enter, veil } = useEnterApp(); // shared blur → dark → app fades in
   const [lightOut, setLightOut] = useState(false); // signing in: the light is fading out
   const lit = lampOn && !lightOut; // drives every "light on" visual
   const timers = useRef<ReturnType<typeof setTimeout>[]>([]);
@@ -54,18 +47,10 @@ export function LampSignIn() {
       pending.length = 0;
       setLampOn(false);
       setPulling(false);
-      setSigningIn(false);
-      setVeil(false);
       setLightOut(false);
     };
   }, []);
   const later = (fn: () => void, ms: number) => timers.current.push(setTimeout(fn, ms));
-
-  // Load the dashboard in the background while the user is here, so it opens the
-  // moment the screen goes dark instead of leaving them waiting on black.
-  useEffect(() => {
-    router.prefetch("/dashboard");
-  }, [router]);
 
   const pullCord = () => {
     if (pulling || signingIn) return; // no toggling the light mid-sign-in
@@ -80,19 +65,8 @@ export function LampSignIn() {
     e.preventDefault();
     if (signingIn) return;
     clearSignOutReason();
-    if (prefersReducedMotion()) {
-      router.push("/dashboard");
-      return;
-    }
-    setSigningIn(true);
-    later(() => {
-      setLightOut(true); // the light fades out…
-      setVeil(true); // …while everything blurs, then eases to dark
-    }, LIGHT_OFF_AT_MS);
-    later(() => {
-      markReveal("arrive"); // the app fades in from dark on arrival
-      router.push("/dashboard");
-    }, OPEN_APP_AT_MS);
+    if (!enter()) return; // blur → dark → app (or straight there with reduced motion)
+    later(() => setLightOut(true), ENTER_START_MS); // the light fades out as the blur starts
   };
 
   return (
@@ -259,13 +233,7 @@ export function LampSignIn() {
         </p>
       </div>
 
-      {veil ? (
-        <div
-          aria-hidden="true"
-          className="pointer-events-none fixed inset-0 z-[80]"
-          style={{ animation: `phSignInVeil ${VEIL_MS}ms cubic-bezier(.4,0,.2,1) both` }}
-        />
-      ) : null}
+      {veil ? <EnterAppVeil /> : null}
 
       {/* fade-in after signing out of the app */}
       <PageReveal kind="signout" />

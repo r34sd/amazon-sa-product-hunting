@@ -2,10 +2,10 @@
 
 import { useEffect, useRef, useState } from "react";
 import Link from "next/link";
-import { useRouter } from "next/navigation";
 
 import { cn } from "@/lib/utils";
 import { DEMO_WORKSPACE } from "@/lib/demo";
+import { EnterAppVeil, useEnterApp } from "@/components/layout/enter-app";
 
 const STEPS = ["Account", "Workspace", "First product"] as const;
 const MIN_PASSWORD = 12;
@@ -22,7 +22,8 @@ const secondaryBtn =
  * Account creation and workspace setup arrive with Auth.js and the database.
  */
 export function OnboardingFlow() {
-  const router = useRouter();
+  // Finishing plays the same "enter the app" transition as sign-in (owner request).
+  const { entering, enter, veil } = useEnterApp();
   const [step, setStep] = useState(0);
   const [email, setEmail] = useState("");
   const [password, setPassword] = useState("");
@@ -54,9 +55,9 @@ export function OnboardingFlow() {
 
   const onSubmit = (e: React.FormEvent) => {
     e.preventDefault();
-    if (!validate()) return;
+    if (entering || !validate()) return;
     if (step < STEPS.length - 1) setStep(step + 1);
-    else router.push("/dashboard");
+    else enter(); // blur → dark → the app fades in (or straight there with reduced motion)
   };
 
   const back = () => {
@@ -212,16 +213,26 @@ export function OnboardingFlow() {
                 Back to sign in
               </Link>
             ) : (
-              <button type="button" onClick={back} className={secondaryBtn}>
+              <button type="button" onClick={back} disabled={entering} className={cn(secondaryBtn, "disabled:opacity-50")}>
                 Back
               </button>
             )}
-            <button type="submit" className={primaryBtn}>
-              {step < STEPS.length - 1 ? "Continue" : product.trim() ? "Open demo workspace" : "Skip for now"}
+            <button type="submit" aria-busy={entering} className={cn(primaryBtn, "inline-flex items-center gap-2.5")}>
+              {entering ? (
+                <span aria-hidden="true" className="size-3.5 rounded-full border-2 border-on-lime/25 border-t-on-lime anim-spin-fast" />
+              ) : null}
+              {entering
+                ? "Opening workspace…"
+                : step < STEPS.length - 1
+                  ? "Continue"
+                  : product.trim()
+                    ? "Open demo workspace"
+                    : "Skip for now"}
             </button>
           </div>
         </form>
       </div>
+      {veil ? <EnterAppVeil /> : null}
     </div>
   );
 }

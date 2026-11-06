@@ -1,6 +1,6 @@
 /**
  * MOCK DATA: the single source of truth for the dashboard UI until the database
- * (Prisma + Neon) is implemented. Import from here; don't copy these records elsewhere.
+ * (Convex) is implemented. Import from here; don't copy these records elsewhere.
  *
  * Everything is FICTIONAL (context/features/seed-spec.md): no real ASINs, products,
  * suppliers or people. The InsightX screenshot only informed the shape (a user account,

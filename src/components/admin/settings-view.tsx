@@ -12,7 +12,7 @@ const RELEASES = [
   { title: "Dashboard on demo data", date: "5 Nov 2026", body: "Metrics, research activity, estimated profitability, funnel and categories computed from a fictional workspace." },
 ];
 
-/** v2 Settings. Read-only in the demo: workspaces and members arrive with Auth.js and the database. */
+/** v2 Settings. Read-only in the demo: workspaces and members arrive with Clerk Organizations + Convex. */
 export function SettingsView() {
   return (
     <div className="grid items-start gap-4 [grid-template-columns:repeat(auto-fit,minmax(min(320px,100%),1fr))]">

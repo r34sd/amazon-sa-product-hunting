@@ -1,4 +1,4 @@
-> **2026-11-05 architecture update:** This document may contain historical Supabase references. For new implementation, the confirmed stack is **Prisma 7 + Neon PostgreSQL + NextAuth/Auth.js**. Follow `context/production/START-HERE.md` and `context/features/database-spec.md` on conflicts. Historical text is retained for traceability.
+> **2026-11-06 final stack decision:** authentication is **Clerk** and the database/backend is **Convex** (convex.dev). This supersedes the earlier Prisma 7 + Neon + Auth.js plan and any Supabase references. Older entries below are kept as history.
 
 # Current feature and delivery status
 
@@ -6,30 +6,31 @@
 
 ---
 
-## Current status (as of 2026-11-06 01:40)
+## Current status (as of 2026-11-06 02:10)
 
 - **Stage:** The whole v2 interface runs on **fictional demo data**. Pages are server-rendered, with client components only for interaction. There is **no database and no real sign-in yet**.
-- **Working branch:** `feat/onboarding-enter-transition` (contains all work); pushed to GitHub as `main`.
+- **Final stack (2026-11-06):** **Clerk** (authentication) + **Convex** (database and backend). Docs, `.env.example`, Integrations page and code comments updated; nothing installed or connected yet.
+- **Working branch:** `docs/stack-clerk-convex` (contains all work); pushed to GitHub as `main`.
 - **On GitHub** (private: `r34sd/amazon-sa-product-hunting`, branch `main`): **everything**, up to and including this update. Every future step is pushed right after it's committed.
 - **Checks on the latest code:** `tsc`, `npm run lint`, `npm test` (62/62), `npm run build` all pass.
 - **Mock data:** single source of truth is `src/lib/mock-data.ts` (current user, item types = categories, items = products, collections). `src/lib/demo/fixtures.ts` builds the demo workspace from it and adds only quotes, scenarios and the as-of date; `src/lib/demo.ts` reads the user from it.
 - **⚠ Do not deploy.** There is no authentication or per-workspace isolation. Demo data sits in one shared in-memory store, so every visitor would see and change the same records. Deployment is blocked until Phase 4 (and Phase 9) are done and approved.
 
 ### Waiting on the owner
-1. **Phase 4 decisions:** (a) sign-in method: email + password, Google, or email link; (b) Neon database: owner creates it, or approves Claude setting it up; (c) workspace roles: owner + member only, or invites too.
+1. **Phase 4 setup (Clerk + Convex):** (a) create the Clerk application and the Convex project under your own accounts (Claude can't create external accounts), or approve Claude running `npx convex dev` while you're signed in; (b) sign-in methods in Clerk: email + password, Google, email code/link; (c) workspaces via Clerk Organizations? roles (admin + member) and invites now or later; (d) confirm regions / data residency and that the free tiers are fine for now.
 2. **Quality gaps to fix before Phase 4** (needs approval to add two dev tools, `server-only` and Playwright): see *Known gaps* 1–3.
 3. **Sign-off:** Phases 1–3 were never explicitly approved. "Proceed" was taken as approval.
 
 ### Known gaps (open)
 1. **Browser tests aren't in the repo.** The Chrome checks were throwaway scripts; there are no committed, repeatable end-to-end tests (Playwright) and **no CI**, both of which the testing spec requires.
-2. **No enforced server-only guard.** Server modules (`src/server/*`) stay off the client by convention only. Add `server-only` before Prisma arrives (database spec: never import the DB client into client code).
+2. **No enforced server-only guard.** Server modules (`src/server/*`) stay off the client by convention only. Add `server-only` before the backend arrives (Convex admin/deploy keys and server helpers must never reach client code).
 3. Sign-in and onboarding are fully client components. Onboarding could become a server page with small client pieces.
 4. Not verified by hand: screen-reader behaviour; a full keyboard pass in a real browser.
 5. Not built: search; adding products to collections; editing product fields; saving calculator scenarios; AI assistant; XLSX/PDF export; member invites.
 6. Untracked duplicate files in the project root (safe to delete; deletion was blocked for Claude): `design/`, `Product Hunting App prototype/`, `Product Hunting App prototype.zip`, `Qannas-Design.zip`, `Product-Hunting-App-Nextjs.zip`, `Untitled`.
 
 ### Standing decisions (owner)
-- Stack: Prisma 7 + Neon + Auth.js (not Supabase). The v2 HTML is the visual reference.
+- **Stack: Clerk (authentication) + Convex (database and backend), final decision 2026-11-06.** Supersedes Prisma 7 + Neon + Auth.js (2026-11-05) and Supabase. The v2 HTML is the visual reference.
 - Keep AliExpress (the PRD lists all three platforms).
 - Pages render on the server; client components only where interaction needs them.
 - Lamp: one smooth fade-in (no flicker); 1 s pause before it lowers into view.
@@ -56,18 +57,24 @@
 | 1. Design tokens and app shell | ✅ Completed | 2026-11-05 | 2026-11-05 19:42 | Owner sign-off assumed ("proceed") |
 | 2. Navigation, sign-in and onboarding (demo) | ✅ Completed | 2026-11-05 | 2026-11-05 19:53 | Front-end only; owner sign-off assumed |
 | 3. Dashboard on demo data | ✅ Completed | 2026-11-05 | 2026-11-05 20:15 | Owner sign-off assumed |
-| 4. Authenticated workspaces (Auth.js + Prisma + Neon) | ⏳ Not started | — | — | Waiting on owner decisions |
+| 4. Authenticated workspaces (Clerk + Convex) | ⏳ Not started | — | — | Waiting on owner setup and decisions |
 | 5. Research records and collections | 🟡 Partly done | — | — | Screens + server actions on an in-memory store; no database |
 | 6. Supplier quotes and comparison | 🟡 Partly done | — | — | Same as 5 |
 | 7. Tested profit scenarios | 🟡 Partly done | — | — | Exact, tested calculator; saving scenarios not built |
 | 8. Evidence-grounded AI and CSV export | 🟡 Partly done | — | — | CSV export on the server; AI not connected |
-| 9. Security review, E2E tests, private deployment | ⏳ Not started | — | — | Idle sign-out is UI-only; server session expiry comes with Auth.js |
+| 9. Security review, E2E tests, private deployment | ⏳ Not started | — | — | Idle sign-out is UI-only; server-side session expiry comes with Clerk |
 
 ---
 
 ## History (newest first)
 
-### 2026-11-06 01:40 · Account creation plays the sign-in animation (`feat/onboarding-enter-transition`)
+### 2026-11-06 02:10 · Final stack: Clerk + Convex (`docs/stack-clerk-convex`)
+- **Why:** owner: "i would love to use clerk for authentication and convex.dev for database and backend thats ma final decision".
+- **What:** recorded as the top-authority decision. Rewritten: `CLAUDE.md`, `AGENTS.md`, `context/production/START-HERE.md` (authority order), `architecture.md` (Clerk + Convex request flow, tenant security via per-function identity + membership checks since Convex has no row-level security, SSR via server-side Convex fetches with client islands for live updates) and `decisions-and-risks.md` (new approvals: sign-in methods, Clerk Organizations for workspaces, regions/residency, plans, owner-created accounts; new risks: isolation-in-code, vendor lock-in, data residency). Added a dated "final stack" note to 19 other documents; the database and seed specs are marked as Prisma-era, with a Clerk + Convex version due at the start of Phase 4. `.env.example` now lists Clerk and Convex placeholders. Integrations page shows "Database & backend (Convex)" and "Sign-in (Clerk)" as not set up; code comments updated. No packages installed and nothing connected.
+- **Verified:** no remaining Prisma/Neon/Auth.js mentions in `src/`; `MASTER-PRD.md` still identical to `context/PRD.md`; `tsc`, lint, 62/62 tests, build pass.
+- **Note:** the previous entry's commit is `559925f`.
+
+### 2026-11-06 01:40 · Account creation plays the sign-in animation (`559925f`, `feat/onboarding-enter-transition`)
 - **Why:** owner: "the animation should play the same as for once the account has been created".
 - **What:** the "enter the app" transition moved into one shared module, `src/components/layout/enter-app.tsx` (`useEnterApp` hook + `EnterAppVeil`): blur veil (`phSignInVeil`, `VEIL_MS` 1.1 s), dashboard prefetch, open-app timing, `PageReveal` "arrive", reduced-motion shortcut, reset before Next hides the page. Sign-in now uses it (keeping its lamp-light fade on top); onboarding's final step uses it instead of jumping straight to the dashboard. While it runs, onboarding shows "Opening workspace…" with a spinner and disables Back/double submit.
 - **Verified** (frame-by-frame, production build): onboarding finish blur 1.6 → 7.5 → 10.8 → 11.9 → 14.9 → 16 px (no jitter), app opens ~1.47 s and fades in by ~2.0 s, the same curve as sign-in. Sign-in re-checked after the refactor (same curve, light fade intact, app ~1.49 s). Two sign-in/sign-out rounds end clean. No console errors; `tsc`, lint, 62/62 tests, build pass.

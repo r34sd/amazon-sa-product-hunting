@@ -5,15 +5,15 @@ type Integration = { name: string; status: string; tone: "off" | "pending"; desc
 /**
  * v2 Integrations with honest states: nothing is shown as Connected unless it is.
  * (The prototype's "Supabase · Connected" card is replaced: the confirmed stack is
- * Prisma 7 + Neon + Auth.js, and none of it is set up yet.)
+ * Clerk + Convex (decided 2026-11-06), and none of it is set up yet.)
  */
 const INTEGRATIONS: Integration[] = [
   { name: "Amazon Selling Partner API", status: "Not connected", tone: "off", desc: "Needs seller authorisation. Confirm amazon.sa marketplace coverage and permitted fields before enabling." },
   { name: "Alibaba", status: "Not connected", tone: "off", desc: "Quotes are entered manually until an approved integration is available." },
   { name: "Made-in-China", status: "Not connected", tone: "off", desc: "Quotes are entered manually until an approved integration is available." },
   { name: "AliExpress", status: "Not connected", tone: "off", desc: "Quotes are entered manually until an approved integration is available." },
-  { name: "Database (Neon PostgreSQL + Prisma)", status: "Not set up", tone: "pending", desc: "Saved research will live here, isolated per workspace. Needs owner approval of the Neon project and migrations." },
-  { name: "Sign-in (Auth.js)", status: "Not set up", tone: "pending", desc: "Sign-in on this demo is a front-end prototype. Provider choice (email, Google…) needs owner approval." },
+  { name: "Database & backend (Convex)", status: "Not set up", tone: "pending", desc: "Saved research will live here, isolated per workspace by server-side checks. Needs the owner's Convex project." },
+  { name: "Sign-in (Clerk)", status: "Not set up", tone: "pending", desc: "Sign-in on this demo is a front-end prototype. Sign-in methods (email, Google…) need owner approval." },
   { name: "AI service", status: "Not connected", tone: "off", desc: "Will read stored records only. It won’t fetch URLs, contact suppliers or edit data. Provider needs approval." },
 ];
 

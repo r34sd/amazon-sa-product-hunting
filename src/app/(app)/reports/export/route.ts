@@ -4,7 +4,7 @@ import { getWorkspace } from "@/server/workspace-store";
 /**
  * GET /reports/export?products=1&quotes=1&scenarios=1&sources=1
  * Builds the CSV on the server (formula-injection-safe, labelled DEMO DATA) and
- * returns it as a download. Authorisation is added with Auth.js in the database phase.
+ * returns it as a download. Authorisation (workspace membership) is added with Clerk + Convex in Phase 4.
  */
 export async function GET(request: Request) {
   const q = new URL(request.url).searchParams;

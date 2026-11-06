@@ -1,3 +1,5 @@
+> **2026-11-06 final stack decision:** authentication is **Clerk** and the database/backend is **Convex** (convex.dev). This supersedes the earlier Prisma 7 + Neon PostgreSQL + NextAuth/Auth.js plan and any Supabase references below. Follow `context/production/START-HERE.md`, `architecture.md` and `decisions-and-risks.md` on conflicts; the principles here (workspace isolation, provenance, exact money, seed safety) still apply. Historical text is retained for traceability.
+
 # Step-by-step development playbook
 
 This is a requirements and design package, **not a working source code repository or deployed SaaS**. The provided HTML is a visual prototype, not proof of functional implementation.

@@ -2,8 +2,8 @@
  * Inactivity sign-out policy (client-side UX).
  *
  * NOTE: this is a convenience timeout in the browser, not a security control.
- * When Auth.js is added (database phase), the server must also expire sessions
- * (session maxAge / updateAge), because a browser timer can't be trusted.
+ * When Clerk is connected (Phase 4), sessions must also expire on the server side
+ * (Clerk session lifetime / inactivity timeout), because a browser timer can't be trusted.
  *
  * WCAG 2.2.1 (Timing Adjustable): users are warned before the timeout and can
  * extend it with a single action.

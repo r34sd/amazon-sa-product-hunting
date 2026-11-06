@@ -22,7 +22,7 @@ const LIGHT_FADE_MS = 600; // beam, bulb, room glow and card dim together
 
 /**
  * v2 "pull the cord" sign-in. FRONT-END PROTOTYPE ONLY: no credentials are
- * checked, sent or stored. Real sign-in arrives with Auth.js (needs approval).
+ * checked, sent or stored. Real sign-in arrives with Clerk (Phase 4), keeping this lamp UI.
  */
 export function LampSignIn() {
   const [lampOn, setLampOn] = useState(false);

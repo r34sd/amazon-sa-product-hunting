@@ -18,7 +18,7 @@ import {
  * Server Actions for the demo workspace. Every input is untrusted: values are
  * read as strings from FormData / arguments and validated by the pure,
  * unit-tested functions in lib/workspace-actions before anything changes.
- * Authorisation (workspace membership) is added with Auth.js in the database phase.
+ * Authorisation (workspace membership) is added with Clerk + Convex in Phase 4.
  */
 export type FormState = { error: string | null; ok?: boolean; message?: string };
 

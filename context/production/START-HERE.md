@@ -1,11 +1,11 @@
 # START HERE — Production Documentation Bundle
 
-This bundle collects the user's existing design and planning files and adds **production implementation specifications**. **It is not a completed, runnable production application.** No Neon database, Auth.js provider, marketplace API, deployment, or security testing has been performed by this package.
+This bundle collects the user's existing design and planning files and adds **production implementation specifications**. **It is not a completed, runnable production application.** No Convex backend, Clerk application, marketplace API, deployment, or security testing has been set up by this package.
 
 ## Authority order when documents disagree
-1. Explicit latest user decision: **Prisma 7 + Neon PostgreSQL + NextAuth/Auth.js**.
+1. Explicit latest user decision (2026-11-06): **Clerk for authentication + Convex for database and backend** (supersedes Prisma 7 + Neon + Auth.js and all Supabase references).
 2. `context/production/decisions-and-risks.md`, `architecture.md`, `security-and-privacy.md`.
-3. `context/features/database-spec.md` and `seed-spec.md`.
+3. `context/features/database-spec.md` and `seed-spec.md` (written for Prisma/Neon: their principles apply; a Clerk + Convex version is written at the start of Phase 4).
 4. `MASTER-PRD.md` and `context/PRD.md` (identical current master), then `project-overview.md` and `project-spec.md` for supplementary scope; **legacy Supabase references are superseded**.
 5. `context/references/Product Hunting App v2.dc.html` for approved visual design.
 6. Dashboard phase specs for incremental UI work.

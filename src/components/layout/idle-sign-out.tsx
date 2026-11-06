@@ -33,7 +33,7 @@ function readPolicy(): { timeout: number; warning: number } {
 /**
  * Client island: signs the user out after a period of inactivity, with a
  * warning and "Stay signed in" first (WCAG 2.2.1). UX only; real session expiry
- * is enforced on the server once Auth.js exists.
+ * is enforced by Clerk's session lifetime once Clerk is connected.
  */
 export function IdleSignOut() {
   const { signOut } = useShell();

@@ -19,7 +19,7 @@ const secondaryBtn =
 
 /**
  * v2 three-step onboarding. FRONT-END PROTOTYPE ONLY: nothing is sent or saved.
- * Account creation and workspace setup arrive with Auth.js and the database.
+ * Account creation and workspace setup arrive with Clerk + Convex (Phase 4).
  */
 export function OnboardingFlow() {
   // Finishing plays the same "enter the app" transition as sign-in (owner request).

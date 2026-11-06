@@ -1,3 +1,5 @@
+> **2026-11-06 final stack decision:** authentication is **Clerk** and the database/backend is **Convex** (convex.dev). This supersedes the earlier Prisma 7 + Neon PostgreSQL + NextAuth/Auth.js plan and any Supabase references below. Follow `context/production/START-HERE.md`, `architecture.md` and `decisions-and-risks.md` on conflicts; the principles here (workspace isolation, provenance, exact money, seed safety) still apply. Historical text is retained for traceability.
+
 # End-to-End Production Build Phases
 
 **Rule:** complete one phase, test and obtain approval before continuing. Existing code must be audited, not overwritten blindly.

@@ -11,8 +11,8 @@ import type { WorkspaceData } from "@/lib/research-types";
  * through a cached function tagged WORKSPACE_TAG; every mutation calls
  * updateTag(WORKSPACE_TAG) so the next render shows the change.
  *
- * This is the seam for the database phase: replace the module variable with
- * Prisma queries scoped to the signed-in user's workspace.
+ * This is the seam for Phase 4: replace the module variable with Convex queries
+ * scoped (and authorised) to the signed-in Clerk user's workspace.
  */
 export const WORKSPACE_TAG = "workspace";
 

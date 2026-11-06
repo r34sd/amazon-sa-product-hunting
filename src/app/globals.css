@@ -158,9 +158,19 @@
 @keyframes phSpin { to { transform: rotate(360deg) } }
 @keyframes phPulse { 0%, 100% { opacity: .5 } 50% { opacity: 1 } }
 @keyframes phFlare { 0% { opacity: 0 } 100% { opacity: 1 } }
+/* Only the standard `backdrop-filter` is written in keyframes: with both forms, the CSS
+   minifier keeps just the last (-webkit-) one, which Chrome ignores (no blur). The build
+   adds any vendor prefix Safari needs. */
+/* Sign-in veil (owner request): the scene blurs first while the light fades, and
+   darkness mostly arrives at the end, so the blur is actually seen. */
+@keyframes phSignInVeil {
+  0% { background: rgba(11,11,12,0); backdrop-filter: blur(0) }
+  60% { background: rgba(11,11,12,.35); backdrop-filter: blur(12px) }
+  100% { background: rgba(11,11,12,1); backdrop-filter: blur(16px) }
+}
 @keyframes phSignOut {
-  0% { background: rgba(11,11,12,0); backdrop-filter: blur(0); -webkit-backdrop-filter: blur(0) }
-  100% { background: rgba(11,11,12,1); backdrop-filter: blur(14px); -webkit-backdrop-filter: blur(14px) }
+  0% { background: rgba(11,11,12,0); backdrop-filter: blur(0) }
+  100% { background: rgba(11,11,12,1); backdrop-filter: blur(14px) }
 }
 @keyframes phArrive { 0% { opacity: 1 } 100% { opacity: 0 } }
 /* Lamp beam turns on once, smoothly. The v2 prototype's lampFlicker dipped twice

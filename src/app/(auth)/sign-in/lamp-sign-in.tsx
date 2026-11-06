@@ -19,8 +19,8 @@ const LAMP_IN_MS = 900;
  */
 const LIGHT_OFF_AT_MS = 150; // brief beat so "Opening demo…" registers
 const LIGHT_FADE_MS = 600; // beam, bulb, room glow and card dim together
-const DARKEN_AT_MS = 800; // final ease to full dark
-const OPEN_APP_AT_MS = 1300; // navigate once the screen is dark
+const VEIL_MS = 1100; // everything blurs (starting with the light fade), then eases to dark
+const OPEN_APP_AT_MS = LIGHT_OFF_AT_MS + VEIL_MS + 50; // navigate once the screen is dark
 
 const prefersReducedMotion = () =>
   typeof window !== "undefined" && window.matchMedia("(prefers-reduced-motion: reduce)").matches;
@@ -34,7 +34,7 @@ export function LampSignIn() {
   const [lampOn, setLampOn] = useState(false);
   const [pulling, setPulling] = useState(false);
   const [signingIn, setSigningIn] = useState(false);
-  const [flare, setFlare] = useState(false);
+  const [veil, setVeil] = useState(false); // sign-in blur + darken over the whole scene
   const [lightOut, setLightOut] = useState(false); // signing in: the light is fading out
   const lit = lampOn && !lightOut; // drives every "light on" visual
   const timers = useRef<ReturnType<typeof setTimeout>[]>([]);
@@ -55,7 +55,7 @@ export function LampSignIn() {
       setLampOn(false);
       setPulling(false);
       setSigningIn(false);
-      setFlare(false);
+      setVeil(false);
       setLightOut(false);
     };
   }, []);
@@ -85,8 +85,10 @@ export function LampSignIn() {
       return;
     }
     setSigningIn(true);
-    later(() => setLightOut(true), LIGHT_OFF_AT_MS);
-    later(() => setFlare(true), DARKEN_AT_MS);
+    later(() => {
+      setLightOut(true); // the light fades out…
+      setVeil(true); // …while everything blurs, then eases to dark
+    }, LIGHT_OFF_AT_MS);
     later(() => {
       markReveal("arrive"); // the app fades in from dark on arrival
       router.push("/dashboard");
@@ -257,11 +259,11 @@ export function LampSignIn() {
         </p>
       </div>
 
-      {flare ? (
+      {veil ? (
         <div
           aria-hidden="true"
-          className="pointer-events-none fixed inset-0 z-[80] [animation:phFlare_550ms_cubic-bezier(.4,0,.2,1)_both]"
-          style={{ background: "radial-gradient(ellipse 50% 40% at 50% 216px, rgba(183,228,75,.07) 0, #0b0b0c 70%)" }}
+          className="pointer-events-none fixed inset-0 z-[80]"
+          style={{ animation: `phSignInVeil ${VEIL_MS}ms cubic-bezier(.4,0,.2,1) both` }}
         />
       ) : null}
 

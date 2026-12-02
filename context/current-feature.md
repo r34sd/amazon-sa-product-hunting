@@ -6,13 +6,14 @@
 
 ---
 
-## Current status (as of 2026-11-06 02:10)
+## Current status (as of 2026-12-03)
 
 - **Stage:** The whole v2 interface runs on **fictional demo data**. Pages are server-rendered, with client components only for interaction. There is **no database and no real sign-in yet**.
 - **Final stack (2026-11-06):** **Clerk** (authentication) + **Convex** (database and backend). Docs, `.env.example`, Integrations page and code comments updated; nothing installed or connected yet.
 - **Working branch:** `docs/stack-clerk-convex` (contains all work); pushed to GitHub as `main`.
 - **On GitHub** (private: `r34sd/amazon-sa-product-hunting`, branch `main`): **everything**, up to and including this update. Every future step is pushed right after it's committed.
 - **Checks on the latest code:** `tsc`, `npm run lint`, `npm test` (62/62), `npm run build` all pass.
+- **Demo video:** `AMAZON DEMO.mp4` (17 MB, project root) is in the repo and on GitHub, as the owner asked.
 - **Mock data:** single source of truth is `src/lib/mock-data.ts` (current user, item types = categories, items = products, collections). `src/lib/demo/fixtures.ts` builds the demo workspace from it and adds only quotes, scenarios and the as-of date; `src/lib/demo.ts` reads the user from it.
 - **⚠ Do not deploy.** There is no authentication or per-workspace isolation. Demo data sits in one shared in-memory store, so every visitor would see and change the same records. Deployment is blocked until Phase 4 (and Phase 9) are done and approved.
 
@@ -67,6 +68,12 @@
 ---
 
 ## History (newest first)
+
+### 2026-12-03 · Demo video added to the repo (`docs/stack-clerk-convex`)
+- **Why:** owner: "can u push the video and keep the github updated".
+- **What:** committed `AMAZON DEMO.mp4` (17 MB) at the project root. It's under GitHub's 50 MB warning size, so plain git is used, not Git LFS. A copy also stays on the owner's Desktop. No code changes.
+- **Verified:** secret scan of the staged files; pushed to `main`.
+- **Note:** the previous entry's commit is `533c075`.
 
 ### 2026-11-06 02:10 · Final stack: Clerk + Convex (`docs/stack-clerk-convex`)
 - **Why:** owner: "i would love to use clerk for authentication and convex.dev for database and backend thats ma final decision".
